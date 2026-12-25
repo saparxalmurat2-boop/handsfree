@@ -1,0 +1,27 @@
+# Day 15 of PLAN.md
+question: "Bu kod nima chiqaradi?"
+
+code: |
+  text = "Men Ali"
+  print(len(text))
+
+steps:
+  - line: 2
+    show: guess
+    caption: "Sizningcha, nima chiqadi?"
+    say: "Sizningcha, nima chiqadi?"
+
+  - line: 2
+    show: output
+    caption: "Toʻgʻri topdingizmi?"
+    say: "Javob: yetti."
+
+  - line: 1
+    show: list text
+    caption: "len hamma belgini sanaydi"
+    say: "len hamma belgilarni sanaydi."
+
+  - line: 1
+    show: slice text[3]
+    caption: "Boʻsh joy ham belgi!"
+    say: "Harflar oltita, lekin boʻsh joy ham sanaladi."

@@ -1,0 +1,32 @@
+# Day 18 of PLAN.md
+question: "Bu kod nima chiqaradi?"
+
+code: |
+  word = "ananas"
+  print(word.count("ana"))
+
+steps:
+  - line: 1
+    show: list word
+    caption: "Soʻzda 6 ta harf bor"
+    say: "Soʻzda oltita harf bor."
+
+  - line: 2
+    show: guess
+    caption: "Sizningcha, nima chiqadi?"
+    say: "Sizningcha, nima chiqadi?"
+
+  - line: 2
+    show: output
+    caption: "Toʻgʻri topdingizmi?"
+    say: "Javob: bir."
+
+  - line: 2
+    show: slice word[0:3]
+    caption: "Birinchi \"ana\" topildi"
+    say: "count birinchi anani topadi va undan keyin davom etadi."
+
+  - line: 2
+    show: slice word[3:]
+    caption: "Qolgani \"nas\": \"ana\" yoʻq"
+    say: "Qolgan harflarda ana yoʻq."

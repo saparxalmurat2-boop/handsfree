@@ -1,0 +1,35 @@
+# Day 19 of PLAN.md
+question: "Bu kod nima chiqaradi?"
+
+code: |
+  score = 90
+  if score > 50:
+      print("Yaxshi")
+  elif score > 80:
+      print("Aʼlo")
+
+steps:
+  - line: 1
+    show: variable score
+    caption: "Ball: 90"
+    say: "Ball toʻqsonga teng."
+
+  - line: 2
+    show: guess
+    caption: "Sizningcha, nima chiqadi?"
+    say: "Sizningcha, nima chiqadi?"
+
+  - line: 3
+    show: output
+    caption: "Toʻgʻri topdingizmi?"
+    say: "Javob: yaxshi."
+
+  - line: 2
+    show: variable score > 50
+    caption: "Birinchi shart toʻgʻri"
+    say: "Birinchi shart toʻgʻri, shuning uchun yaxshi chiqadi."
+
+  - line: 3
+    show: variable score
+    caption: "elif endi tekshirilmaydi"
+    say: "Keyingi shart endi tekshirilmaydi."

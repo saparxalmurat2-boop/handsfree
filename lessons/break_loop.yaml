@@ -1,0 +1,29 @@
+# Day 23 of PLAN.md
+question: "Bu kod nima chiqaradi?"
+
+code: |
+  for n in [4, 7, 10]:
+      if n > 5:
+          break
+  print(n)
+
+steps:
+  - line: 1
+    show: list [4, 7, 10]
+    caption: "Roʻyxatda 3 ta son bor"
+    say: "Roʻyxatda uchta son bor."
+
+  - line: 4
+    show: guess
+    caption: "Sizningcha, nima chiqadi?"
+    say: "Sizningcha, nima chiqadi?"
+
+  - line: 4
+    show: output
+    caption: "Toʻgʻri topdingizmi?"
+    say: "Javob: yetti."
+
+  - line: 1
+    show: loop
+    caption: "7 > 5, break siklni toʻxtatadi"
+    say: "Yetti beshdan katta, shuning uchun break siklni toʻxtatadi."

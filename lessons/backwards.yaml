@@ -1,0 +1,27 @@
+# Day 16 of PLAN.md
+question: "Bu kod nima chiqaradi?"
+
+code: |
+  word = "Python"
+  print(word[::-1])
+
+steps:
+  - line: 1
+    show: list word
+    caption: "Soʻzda 6 ta harf bor"
+    say: "Soʻzda oltita harf bor."
+
+  - line: 2
+    show: guess
+    caption: "Sizningcha, nima chiqadi?"
+    say: "Sizningcha, nima chiqadi?"
+
+  - line: 2
+    show: output
+    caption: "Toʻgʻri topdingizmi?"
+    say: "Javob: teskari yozilgan Python."
+
+  - line: 2
+    show: slice word[::-1]
+    caption: "-1 qadam: oxiridan boshiga"
+    say: "Minus bir qadam soʻzni oxiridan boshiga oʻqiydi."

@@ -1,0 +1,32 @@
+# Day 20 of PLAN.md
+question: "Bu kod nima chiqaradi?"
+
+code: |
+  answer = "False"
+  print(bool(answer))
+
+steps:
+  - line: 1
+    show: variable answer
+    caption: "Qoʻshtirnoq ichida — matn"
+    say: "Qoʻshtirnoq ichida matn bor."
+
+  - line: 2
+    show: guess
+    caption: "Sizningcha, nima chiqadi?"
+    say: "Sizningcha, nima chiqadi?"
+
+  - line: 2
+    show: output
+    caption: "Toʻgʻri topdingizmi?"
+    say: "Javob: True."
+
+  - line: 2
+    show: variable bool(answer)
+    caption: "Boʻsh boʻlmagan matn — True"
+    say: "Matn boʻsh boʻlmasa, u har doim True beradi."
+
+  - line: 2
+    show: variable bool("")
+    caption: "Faqat boʻsh matn — False"
+    say: "Faqat boʻsh matn False beradi."
