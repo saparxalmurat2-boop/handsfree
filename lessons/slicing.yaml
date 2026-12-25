@@ -1,0 +1,32 @@
+# The question on top of the video.
+question: "Bu kod nima chiqaradi?"
+
+# The Python code. It really runs, and the video shows its real output.
+code: |
+  nums = [10, 20, 30, 40, 50]
+  print(nums[1:4])
+
+# The steps, from first to last. Each step says:
+#   line     which line of the code is running
+#   show     what to draw under the code
+#   caption  a short text in Uzbek
+steps:
+  - line: 1
+    show: list nums
+    caption: "nums ichida 5 ta son bor"
+
+  - line: 1
+    show: index nums
+    caption: "Indekslar 0 dan boshlanadi"
+
+  - line: 2
+    show: guess
+    caption: "Sizningcha, nima chiqadi?"
+
+  - line: 2
+    show: output
+    caption: "Toʻgʻri topdingizmi?"
+
+  - line: 2
+    show: slice nums[1:4]
+    caption: "1 dan boshlanadi, 4 kirmaydi"
