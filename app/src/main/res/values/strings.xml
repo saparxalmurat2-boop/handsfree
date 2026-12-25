@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Handsfree</string>
+    <string name="control_description">Lets Handsfree read the screen, tap and type to carry out the tasks you ask for by voice. While a task runs, screen contents are sent to Claude.</string>
+</resources>
