@@ -11,24 +11,30 @@ code: |
 #   line     which line of the code is running
 #   show     what to draw under the code
 #   caption  a short text in Uzbek
+#   say      what the voice says, with numbers as words
 steps:
   - line: 1
     show: list nums
     caption: "Roʻyxatda 3 ta son bor"
+    say: "Roʻyxatda uchta son bor."
 
   - line: 3
     show: guess
     caption: "Sizningcha, nima chiqadi?"
+    say: "Sizningcha, nima chiqadi?"
 
   - line: 3
     show: output
     caption: "Toʻgʻri topdingizmi?"
+    say: "Javob: toʻrt."
 
   # The same list again, but at line 2: the new box comes by itself.
   - line: 2
     show: list nums
     caption: "40 oxiriga qoʻshildi"
+    say: "append qirqni roʻyxat oxiriga qoʻshadi."
 
   - line: 3
     show: variable len(nums)
     caption: "len 4 ta sonni sanadi"
+    say: "len sonlarni sanaydi: endi ular toʻrtta."

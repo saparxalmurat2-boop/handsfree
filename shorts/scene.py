@@ -16,7 +16,7 @@ from shorts.canvas import (
 )
 from shorts.lesson import LessonError
 from shorts.pictures import picture_for
-from shorts.timing import flash, part, pop, smooth, step_lengths
+from shorts.timing import BREATH, flash, part, pop, smooth, step_lengths
 
 
 def colour_name(token):
@@ -33,14 +33,17 @@ def colour_name(token):
 
 
 class Scene:
-    def __init__(self, lesson):
+    def __init__(self, lesson, voice=None):
         self.lesson = lesson
+        self.voice = voice
         self.picture = picture_for(lesson)
 
         # When every step starts. Times are whole pictures, 30 in a second.
-        lengths = step_lengths(lesson.steps, [self.picture.busy(step) for step in lesson.steps])
-        times = [style.INTRO + sum(lengths[:i]) for i in range(len(lengths) + 1)]
+        busy = [self.picture.busy(step) for step in lesson.steps]
+        lengths = step_lengths(lesson.steps, busy, voice and voice.seconds())
+        times = [sum(lengths[:i]) for i in range(1, len(lengths) + 1)]
         *self.starts, self.end = [round(time * style.FPS) / style.FPS for time in times]
+        self.speaks = [start + BREATH for start in (0, *self.starts)]  # when the voice starts
         shows = [step.show for step in lesson.steps]
         self.guess = self.starts[shows.index("guess")]
         self.answer = self.starts[shows.index("output")]

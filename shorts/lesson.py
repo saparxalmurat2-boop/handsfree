@@ -41,6 +41,7 @@ class Step:
     show: str      # one of SHOWS
     target: str    # what to show it for, such as nums[1:4]
     caption: str
+    say: str = ""  # what the voice says
 
 
 @dataclass
@@ -63,6 +64,11 @@ class Lesson:
     moments: list   # what really happened, line by line
     output: list    # the lines the code really printed
     known: dict = field(default_factory=dict)
+
+    def sentences(self):
+        """Everything the voice says, or nothing if this lesson has no voice."""
+        says = [step.say for step in self.steps if step.say]
+        return says and [self.question, *says]
 
     def moment(self, line):
         """The first time that a line ran."""
@@ -209,7 +215,10 @@ def read_steps(data, lines):
             raise LessonError(f'Step {number}: "line" must be a number from 1 to {lines}')
         if not step.get("caption"):
             raise LessonError(f'Step {number}: "caption" is missing')
-        steps.append(Step(step["line"], show, target.strip(), str(step["caption"])))
+        if "say" in step and not str(step["say"] or "").strip():
+            raise LessonError(f'Step {number}: "say" is empty. Write a sentence, or take this line out')
+        say = str(step.get("say", "")).strip()
+        steps.append(Step(step["line"], show, target.strip(), str(step["caption"]), say))
 
     order = [step.show for step in steps if step.show in ("guess", "output")]
     guess = next((i for i, step in enumerate(steps) if step.show == "guess"), -1)

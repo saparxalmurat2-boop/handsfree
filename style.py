@@ -115,5 +115,8 @@ OUTPUT_LINE = 66       # for each line more
 
 SMALLEST_ZOOM = 0.7    # long lessons shrink, but not more than this
 
+# ---- Voice -----------------------------------------------------------------
+VOICE_LEVEL = -15.5  # how loud the voice is, in decibels: -18 is quieter, -13 is louder
+
 # ---- Words on the screen ---------------------------------------------------
 OUTPUT_LABEL = "Natija"

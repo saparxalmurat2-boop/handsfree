@@ -11,23 +11,29 @@ code: |
 #   line     which line of the code is running
 #   show     what to draw under the code
 #   caption  a short text in Uzbek
+#   say      what the voice says, with numbers as words
 steps:
   - line: 1
     show: dict ages
     caption: "Lugʻatda kalit va qiymat bor"
+    say: "Lugʻatda Ali kalit, yigirma esa uning qiymati."
 
   - line: 3
     show: guess
     caption: "Sizningcha, nima chiqadi?"
+    say: "Sizningcha, nima chiqadi?"
 
   - line: 3
     show: output
     caption: "Toʻgʻri topdingizmi?"
+    say: "Javob: yigirma bir."
 
   - line: 2
     show: change ages["Ali"]
     caption: "20 oʻrniga 21 yozildi"
+    say: "Ikkinchi qator yigirma oʻrniga yigirma bir yozadi."
 
   - line: 3
     show: lookup ages["Ali"]
     caption: "Ali kaliti 21 ni beradi"
+    say: "Shuning uchun Ali kaliti yigirma birni beradi."

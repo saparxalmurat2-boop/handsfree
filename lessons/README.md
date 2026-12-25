@@ -32,29 +32,35 @@ steps:
   - line: 1
     show: list nums
     caption: "Roʻyxatda 3 ta son bor"
+    say: "Roʻyxatda uchta son bor."
 
   - line: 3
     show: guess
     caption: "Sizningcha, nima chiqadi?"
+    say: "Sizningcha, nima chiqadi?"
 
   - line: 3
     show: output
     caption: "Toʻgʻri topdingizmi?"
+    say: "Javob: toʻrt."
 
   - line: 2
     show: list nums
     caption: "40 oxiriga qoʻshildi"
+    say: "append qirqni roʻyxat oxiriga qoʻshadi."
 
   - line: 3
     show: variable len(nums)
     caption: "len 4 ta sonni sanadi"
+    say: "len sonlarni sanaydi: endi ular toʻrtta."
 ```
 
-Every step has three parts:
+Every step has these parts:
 
 - `line`: which line of the code is running. The first line is 1.
 - `show`: what to draw. The words are in the table below.
 - `caption`: a short text in Uzbek, in quotes.
+- `say`: what the voice says. A step without `say` is silent.
 
 ## Words for "show"
 
@@ -75,12 +81,22 @@ A good order: show the data, then `guess`, then `output`, then explain why.
 
 `dict`, `change` and `lookup` cannot be in one lesson with the other pictures.
 
+## Voice
+
+1. Write a `say` line in the steps, in quotes. Write numbers as words: "oʻn", not "10".
+2. Record your voice with your phone, everything in one file. First read the question, then every `say` line. **Wait one second after each sentence.**
+3. Put the file in the `voice` folder, with the name of the lesson: `voice/my_lesson.m4a`. Files such as mp3, wav and ogg work too.
+4. Make the video again. The program finds the sentences, sets the loudness, and starts each sentence with its step.
+
+Without a recording you get a video without sound, and the program shows you the lines to read.
+
 ## What fits
 
 - Up to 7 lines of code, and about 35 letters in one line
 - Lists with up to 10 numbers
 - Loops with up to 10 turns (3 to 5 look best)
+- About 15 seconds of voice. The `guess` sentence must be shorter than 2.5 seconds.
 
 The video gets its length by itself, always 12 to 20 seconds.
 
-All colours, sizes, fonts and times are in `style.py`.
+All colours, sizes, fonts, times and the loudness are in `style.py`.

@@ -15,16 +15,20 @@ from shorts.check import problems
 def save_video(scene, path):
     """Returns the problems it found: {what is wrong: the first time, in seconds}."""
     total, found = round(scene.end * style.FPS), {}
-    unfinished = path.with_suffix(".part.mp4")
+    unfinished, sound = path.with_suffix(".part.mp4"), path.with_suffix(".part.wav")
+    hear, speak = [], []
+    if scene.voice:
+        scene.voice.save(sound, scene.speaks, scene.end)
+        hear, speak = ["-i", str(sound)], scene.voice.for_ffmpeg()
     command = [
         imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error",
         "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{style.WIDTH}x{style.HEIGHT}",
-        "-r", str(style.FPS), "-i", "-",
+        "-r", str(style.FPS), "-i", "-", *hear,
         # The settings YouTube asks for. Without bt709 the colours change a little.
         "-vf", "scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd,format=yuv420p,"
         "setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709",
         "-c:v", "libx264", "-preset", "medium", "-crf", "16",
-        "-g", str(style.FPS // 2), "-bf", "2", "-movflags", "+faststart", str(unfinished),
+        "-g", str(style.FPS // 2), "-bf", "2", *speak, "-movflags", "+faststart", str(unfinished),
     ]
     encoder = subprocess.Popen(command, stdin=subprocess.PIPE)
     try:
@@ -46,6 +50,7 @@ def save_video(scene, path):
             encoder.stdin.close()
         encoder.wait()
         unfinished.unlink(missing_ok=True)
+        sound.unlink(missing_ok=True)
     return found
 
 

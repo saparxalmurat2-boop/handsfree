@@ -10,23 +10,29 @@ code: |
 #   line     which line of the code is running
 #   show     what to draw under the code
 #   caption  a short text in Uzbek
+#   say      what the voice says, with numbers as words
 steps:
   - line: 1
     show: list nums
     caption: "nums ichida 5 ta son bor"
+    say: "Roʻyxatda beshta son bor."
 
   - line: 1
     show: index nums
     caption: "Indekslar 0 dan boshlanadi"
+    say: "Indekslar noldan boshlanadi."
 
   - line: 2
     show: guess
     caption: "Sizningcha, nima chiqadi?"
+    say: "Sizningcha, nima chiqadi?"
 
   - line: 2
     show: output
     caption: "Toʻgʻri topdingizmi?"
+    say: "Javob: yigirma, oʻttiz, qirq."
 
   - line: 2
     show: slice nums[1:4]
     caption: "1 dan boshlanadi, 4 kirmaydi"
+    say: "Indeksi bir boʻlgan sondan boshlanadi, indeksi toʻrt boʻlgani esa kirmaydi."
