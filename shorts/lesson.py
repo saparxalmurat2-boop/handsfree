@@ -4,7 +4,10 @@ import ast
 import contextlib
 import copy
 import io
+import re
 import sys
+import traceback
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -45,9 +48,10 @@ class Moment:
     """One line of code that ran."""
 
     line: int
-    before: dict     # the variables before the line ran
-    after: dict      # the variables after it
+    depth: int       # 0 in the main code, 1 in a function that it calls, and so on
     printed: tuple   # what it printed: from which letter to which letter of the output
+    before: dict     # the variables before the line ran
+    after: dict = field(default_factory=dict)  # the variables after it
 
 
 @dataclass
@@ -70,12 +74,24 @@ class Lesson:
     def value(self, expression, line):
         """What an expression gives right after a line ran."""
         if (expression, line) not in self.known:
-            variables = self.moment(line).after
+            moment = self.moment(line)
             try:
-                self.known[expression, line] = eval(expression, {}, variables)
+                self.known[expression, line] = evaluate(expression, moment.after)
             except Exception as error:
                 raise LessonError(f'I cannot show "{expression}" at line {line}: {error}') from error
         return self.known[expression, line]
+
+    def latest(self, expression, line):
+        """Like value. But if a function had this variable and is done, its last value."""
+        key = expression, line, "latest"
+        if key not in self.known:
+            for moment in (self.moment(line), *reversed(self.moments)):
+                try:
+                    self.known[key] = evaluate(expression, moment.after)
+                    break
+                except Exception:
+                    continue
+        return self.known[key]
 
     def picked(self, target, line):
         """Which places a slice takes: nums[1:4] gives [1, 2, 3], nums[-1] gives [4].
@@ -122,26 +138,41 @@ def no_input(*_):
     raise LessonError("The code cannot use input(), because nobody can type in a video")
 
 
+def evaluate(expression, variables):
+    """The value of an expression, such as nums[0] or zip(names, ages)."""
+    value = eval(expression, dict(variables))
+    return list(value) if isinstance(value, Iterator) else value
+
+
 def run(code):
     """Runs the code for real. Returns every line that ran, and the output."""
-    printed, seen, world = io.StringIO(), [], {"__name__": "__main__", "input": no_input}
+    printed, moments, running, count = io.StringIO(), [], {}, 0
+    world = {"__name__": "__main__", "input": no_input}
 
-    def keep(variables):
+    def variables(frame):
         return {
-            name: copy.deepcopy(value) for name, value in variables.items()
+            name: copy.deepcopy(value) for name, value in {**world, **frame.f_locals}.items()
             if not name.startswith("__") and isinstance(value, PLAIN)
         }
 
     def watch(frame, event, _):
-        if frame.f_code.co_filename != FILE:
-            return None
+        nonlocal count
+        name, moment, here = frame.f_code.co_name, running.get(frame), printed.tell()
+        if frame.f_code.co_filename != FILE or (name[0] == "<" and name != "<module>"):
+            return None  # not in the lesson, or a small part of a line, such as a lambda
         if event == "line":
-            line = first.get(frame.f_lineno, frame.f_lineno)
-            if seen and seen[-1][0] == line and line in first:
-                return watch
-            if len(seen) >= MOST_LINES:
+            count += 1
+            if len(moments) > MOST_LINES or count > 100 * MOST_LINES:
                 raise LessonError("The code runs too long. Is there a loop that never ends?")
-            seen.append((line, keep({**world, **frame.f_locals}), len(printed.getvalue())))
+            line = first.get(frame.f_lineno, frame.f_lineno)
+            if moment and moment.line == line:
+                return watch  # the same line goes on, as in [n * n for n in nums]
+        if moment and event in ("line", "return"):
+            moment.after, moment.printed = variables(frame), (moment.printed[0], here)
+            del running[frame]
+        if event == "line":
+            running[frame] = Moment(line, len(running), (here, here), variables(frame))
+            moments.append(running[frame])
         return watch
 
     try:
@@ -154,17 +185,12 @@ def run(code):
                 sys.settrace(None)
     except SyntaxError as error:
         raise LessonError(f"Line {error.lineno} of the code is not correct Python: {error.msg}") from None
+    except LessonError:
+        raise
     except (Exception, SystemExit) as error:
-        if isinstance(error, LessonError):
-            raise
-        line = seen[-1][0] if seen else 1
+        frames = traceback.extract_tb(error.__traceback__)
+        line = [frame.lineno for frame in frames if frame.filename == FILE][-1]
         raise LessonError(f"Line {line} of the code stopped: {type(error).__name__}: {error}") from None
-
-    seen.append((0, keep(world), len(printed.getvalue())))
-    moments = [
-        Moment(line, before, after, (first, end))
-        for (line, before, first), (_, after, end) in zip(seen, seen[1:])
-    ]
     return moments, printed.getvalue().rstrip("\n")
 
 
@@ -195,9 +221,14 @@ def read_steps(data, lines):
 def load(path):
     path = Path(path)
     try:
-        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        text = path.read_text(encoding="utf-8")
+        if re.search(r"^code:\s*$", text, re.MULTILINE):
+            raise LessonError('Write "code: |" and not only "code:". The | keeps the lines apart')
+        data = yaml.safe_load(text)
     except FileNotFoundError:
         raise LessonError("This file does not exist") from None
+    except UnicodeDecodeError:
+        raise LessonError("I cannot read this file. Save it as UTF-8 in your editor") from None
     except yaml.YAMLError as error:
         mark = getattr(error, "problem_mark", None)
         where = f"line {mark.line + 1} of the file" if mark else "the file"
@@ -206,7 +237,7 @@ def load(path):
         if not isinstance(data, dict) or not data.get(key):
             raise LessonError(f'"{key}:" is missing')
 
-    code = str(data["code"]).rstrip()
+    code = str(data["code"]).rstrip().expandtabs(4)
     lines = code.split("\n")
     steps = read_steps(data["steps"], len(lines))
     moments, output = run(code)

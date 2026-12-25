@@ -2,6 +2,8 @@
 
     python make.py lessons/slicing.yaml            makes out/slicing.mp4
     python make.py lessons/slicing.yaml --preview  makes out/slicing_preview.png
+
+How to add a lesson: lessons/README.md
 """
 
 import argparse

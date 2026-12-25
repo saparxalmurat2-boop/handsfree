@@ -1,12 +1,13 @@
 """A list as boxes with index numbers under them."""
 
+import ast
 from dataclasses import dataclass
 from math import sin
 
 import style
 from shorts.canvas import LEFT, RIGHT, fit_size, mix
 from shorts.lesson import LessonError
-from shorts.pictures.parts import LABEL, Cells, Picture, as_typed, label, pill, value_box
+from shorts.pictures.parts import LABEL, Cells, Picture, as_typed, box_width, label, pill, value_box
 from shorts.timing import flash, part, pop, smooth
 
 
@@ -21,6 +22,11 @@ class Look:
     full: float = 1   # the size of its value; 0 while the value flies away
 
 
+def as_boxes(value):
+    """What is in each box: {0: "10", 1: "20"}. The boxes of a text have one letter each."""
+    return dict(enumerate(value if isinstance(value, str) else map(as_typed, value)))
+
+
 class ListPicture(Picture):
     SHOWS = ("list", "index", "slice")
 
@@ -32,29 +38,40 @@ class ListPicture(Picture):
 
     def __init__(self, lesson, right=RIGHT):
         super().__init__(lesson)
-        shows = [step.show for step in lesson.steps]
-        for show in ("index", "slice"):
-            if show in shows and "list" not in shows[: shows.index(show)]:
-                raise LessonError(f'"show: {show}" needs a "show: list" step before it')
+        self.check_names()
         # With an "index" step the numbers wait for it. If not, they come with the boxes.
-        self.numbers_wait = "index" in shows
+        self.numbers_wait = any(step.show == "index" for step in lesson.steps)
 
-        lists = [self.texts(s.target, s.line) for s in lesson.steps if s.show == "list"]
+        lists = [boxes for step in lesson.steps for _, boxes in self.changes(step)]
+        texts = [text for boxes in lists for text in boxes.values()]
+        self.longest = max(texts, key=len, default="")
         self.places = max(map(len, lists), default=0)
-        self.width, self.gap = style.LIST_BOX, style.LIST_GAP
-        if self.places:
-            self.gap = min(self.gap, 0.12 * (right - LEFT) / self.places)
-            self.width = min(self.width, (right - LEFT + self.gap) / self.places - self.gap)
-        self.longest = max((text for texts in lists for text in texts.values()), key=len, default="")
+        space = (right - LEFT) / max(1, self.places)
+        self.gap = min(style.LIST_GAP, 0.12 * space)
+        self.width = box_width(texts, style.LIST_BOX, space + self.gap / max(1, self.places) - self.gap)
+
+    def check_names(self):
+        """A slice of word needs the boxes of word, and not the boxes of another list."""
+        now = None
+        for step in self.lesson.steps:
+            if step.show == "list":
+                now = step.target
+            elif step.show in ("index", "slice"):
+                name = step.target if step.show == "index" else self.lesson.split(step.target)[0]
+                if now is None or ast.dump(ast.parse(now)) != ast.dump(ast.parse(name)):
+                    raise LessonError(
+                        f'"show: {step.show} {step.target}" needs a "show: list {name}" step before it'
+                    )
 
     def texts(self, name, line):
-        """What is in each box: {0: "10", 1: "20"}."""
-        value = self.lesson.value(name, line)
         try:
-            items = list(value)
+            return as_boxes(self.lesson.value(name, line))
         except TypeError:
             raise LessonError(f'"show: list {name}" does not work, because {name} is not a list') from None
-        return dict(enumerate(items if isinstance(value, str) else map(as_typed, items)))
+
+    def changes(self, step):
+        """What a step puts into the boxes, as (seconds after its start, boxes)."""
+        return [(0, self.texts(step.target, step.line))] if step.show == "list" else []
 
     def busy(self, step):
         if step.show == "list":
@@ -95,14 +112,14 @@ class ListPicture(Picture):
     def draw(self, canvas, top, zoom, started):
         cells, name, name_age, numbers_age = Cells(), None, 0, None
         for step, age in started:
-            if step.show == "list":
-                cells.show(age, self.texts(step.target, step.line), self.BOX_BEAT)
-                if step.target != name:
-                    name, name_age = step.target, age
+            for wait, boxes in self.changes(step):
+                cells.show(age - wait, boxes, self.BOX_BEAT)
+            if step.show == "list" and step.target != name:
+                name, name_age = step.target, age
             elif step.show == "index":
                 numbers_age = age
             elif step.show in ("guess", "output") and name:
-                cells.hide(age, self.texts(name, step.line))
+                cells.hide(age, as_boxes(self.lesson.latest(name, step.line)))
         if not name:
             return
         if name.isidentifier():

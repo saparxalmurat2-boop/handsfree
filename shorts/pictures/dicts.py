@@ -6,7 +6,9 @@ import style
 from shorts.canvas import LEFT, RIGHT, fit_size, mix, text_width
 from shorts.lesson import LessonError
 from shorts.lines import stroke
-from shorts.pictures.parts import LABEL, Cells, Picture, as_typed, label, plain, value_text
+from shorts.pictures.parts import (
+    LABEL, Cells, Picture, as_typed, box_width, label, most_grow, plain, value_text,
+)
 from shorts.timing import flash, part, pop, smooth
 
 
@@ -38,9 +40,9 @@ class DictPicture(Picture):
                     raise LessonError(f"{as_typed(self.key(step))} is not in {self.name} at line {step.line}")
                 keys.update(now if step.show == "dict" else {self.key(step): ""})
                 texts += now.values()
-        self.keys, self.longest = list(keys), max(texts, key=len)
-        space = (RIGHT - LEFT + style.CARD_GAP) / len(self.keys) - style.CARD_GAP
-        self.width = min(style.CARD, space)
+        self.keys, self.longest = list(keys), max(texts, key=len, default="")
+        space = (RIGHT - LEFT + style.CARD_GAP) / max(1, len(self.keys)) - style.CARD_GAP
+        self.width = box_width([*map(as_typed, self.keys), *texts], style.CARD, space)
 
     def texts(self, line):
         """The value of every key: {"Ali": "20"}."""
@@ -94,7 +96,7 @@ class DictPicture(Picture):
                     cells.put(key, age, now[key])
                 on.append((step, key, age))
 
-        _, age = next(s for s in started if s[0].show == "dict") if cells.past else (None, 0)
+        age = next((age for step, age in started if step.show == "dict"), 0)
         if self.name.isidentifier():
             label(canvas, LEFT, top, zoom, self.name, part(age, 0, 0.3))
         for i, key in enumerate(self.keys):
@@ -105,6 +107,7 @@ class DictPicture(Picture):
         text, text_grow, grow = cells.look(key)
         if grow < 0.05:
             return
+        grow = min(grow, most_grow(self.width))
 
         # The key of the last step is on. Its card lights up, and the other cards fade.
         was = [k == key for _, k, _ in on[-2:-1]]

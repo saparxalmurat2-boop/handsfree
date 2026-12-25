@@ -24,6 +24,17 @@ def plain(text):
     return text.replace(LIT, "")
 
 
+def box_width(texts, usual, most):
+    """The width of a box. A long text makes it wider than usual, if there is space."""
+    sizes = [text_width(plain(text), style.FONT_VALUE, style.LONG_VALUE) for text in texts]
+    return min(max(usual, max(sizes, default=0) + 40), most)
+
+
+def most_grow(width):
+    """A new box gets a bit too big for a moment. A wide box has less space for that."""
+    return 1 + 24 / width
+
+
 class Picture:
     """One kind of picture. This one is empty, for lessons that need no picture.
 
@@ -132,6 +143,7 @@ def value_box(canvas, left, top, width, height, text, size, grow=1, text_grow=1,
     """A blue box with a value. `dark` fades it, `edge` lights up its edge."""
     if grow < 0.05:
         return
+    grow = min(grow, most_grow(width))
     x, y, w, h = left + width / 2, top + height / 2, width / 2 * grow, height / 2 * grow
     place = x - w, y - h, x + w, y + h, style.LIST_CORNER * grow
     colour = mix(style.BOX, style.BACKGROUND, style.FADE * dark)

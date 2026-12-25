@@ -74,6 +74,7 @@ FONT_VALUE = "JetBrainsMono-Bold.ttf"
 QUESTION_SIZE = 94
 CODE_SIZE = 50
 VALUE_SIZE = 56      # numbers inside the boxes
+LONG_VALUE = 36      # a box gets wider, if it can, before its text gets smaller than this
 INDEX_SIZE = 38      # numbers under the boxes
 TAG_SIZE = 34        # the name of the loop variable
 KEY_SIZE = 44        # keys of a dictionary
@@ -94,7 +95,7 @@ TAIL = 54              # space for Py's tail at the end of the code lines
 GAP = 32               # between the code and the picture
 CAPTION_HEIGHT = 124   # between the picture and the output
 
-LIST_BOX = 156         # widest box of a list; long lists get thinner boxes
+LIST_BOX = 156         # usual width of a list box; long lists get thinner boxes
 LIST_BOX_HEIGHT = 132
 LIST_GAP = 14
 LIST_CORNER = 22
@@ -102,10 +103,10 @@ TAKEN_UP = 14          # how far a taken box moves up
 TAKEN_EDGE = 6         # its yellow edge
 FADE = 0.6             # how dark the boxes get that are not taken
 
-VARIABLE_BOX = 240     # width of the box of a variable
+VARIABLE_BOX = 240     # usual width of the box of a variable
 VARIABLE_GAP = 90      # between a list and the variables
 
-CARD = 330             # widest card of a dictionary: a key with its value
+CARD = 330             # usual width of a card of a dictionary: a key with its value
 CARD_GAP = 24
 KEY_HEIGHT = 64        # upper part of the card, with the key
 
