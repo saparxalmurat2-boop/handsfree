@@ -69,6 +69,13 @@ class ListPicture(Picture):
         except TypeError:
             raise LessonError(f'"show: list {name}" does not work, because {name} is not a list') from None
 
+    def at_the_end(self, name, line):
+        """The boxes when the code prints, or none if the name is not a list any more."""
+        try:
+            return as_boxes(self.lesson.latest(name, line))
+        except TypeError:
+            return {}
+
     def changes(self, step):
         """What a step puts into the boxes, as (seconds after its start, boxes)."""
         return [(0, self.texts(step.target, step.line))] if step.show == "list" else []
@@ -119,7 +126,7 @@ class ListPicture(Picture):
             elif step.show == "index":
                 numbers_age = age
             elif step.show in ("guess", "output") and name:
-                cells.hide(age, as_boxes(self.lesson.latest(name, step.line)))
+                cells.hide(age, self.at_the_end(name, step.line))
         if not name:
             return
         if name.isidentifier():
