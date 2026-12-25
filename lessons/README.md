@@ -22,10 +22,12 @@ This is `append.yaml`:
 
 ```yaml
 question: "Bu kod nima chiqaradi?"
+
 code: |
   nums = [10, 20, 30]
   nums.append(40)
   print(len(nums))
+
 steps:
   - line: 1
     show: list nums
@@ -38,6 +40,7 @@ steps:
   - line: 3
     show: output
     caption: "Toʻgʻri topdingizmi?"
+
   - line: 2
     show: list nums
     caption: "40 oxiriga qoʻshildi"
