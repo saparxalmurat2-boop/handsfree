@@ -1,0 +1,32 @@
+# Day 10 of PLAN.md
+question: "Bu kod nima chiqaradi?"
+
+code: |
+  apples = 7
+  print(apples // 2, apples % 2)
+
+steps:
+  - line: 1
+    show: variable apples
+    caption: "7 ta olma bor"
+    say: "Yettita olma bor."
+
+  - line: 2
+    show: guess
+    caption: "Sizningcha, nima chiqadi?"
+    say: "Sizningcha, nima chiqadi?"
+
+  - line: 2
+    show: output
+    caption: "Toʻgʻri topdingizmi?"
+    say: "Javob: uch va bir."
+
+  - line: 2
+    show: variable apples // 2
+    caption: "// — 2 kishiga 3 tadan"
+    say: "Ikki kishiga uchtadan olma tegadi."
+
+  - line: 2
+    show: variable apples % 2
+    caption: "% — 1 ta olma qoldi"
+    say: "Foiz belgisi qoldiqni beradi: bitta olma."

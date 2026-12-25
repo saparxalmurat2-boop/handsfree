@@ -1,0 +1,28 @@
+# Day 6 of PLAN.md
+question: "Bu kod nima chiqaradi?"
+
+code: |
+  nums = [5, 7, 5]
+  nums.remove(5)
+  print(nums)
+
+steps:
+  - line: 1
+    show: list nums
+    caption: "Roʻyxatda ikkita 5 bor"
+    say: "Roʻyxatda ikkita besh bor."
+
+  - line: 3
+    show: guess
+    caption: "Sizningcha, nima chiqadi?"
+    say: "Sizningcha, nima chiqadi?"
+
+  - line: 3
+    show: output
+    caption: "Toʻgʻri topdingizmi?"
+    say: "Javob: yetti, besh."
+
+  - line: 2
+    show: list nums
+    caption: "remove birinchi 5 ni oʻchirdi"
+    say: "remove faqat birinchi beshni oʻchiradi."

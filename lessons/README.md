@@ -90,7 +90,7 @@ A good order: show the data, then `guess`, then `output`, then explain why.
 3. Put the file in the `voice` folder, with the name of the lesson: `voice/my_lesson.m4a`. Files such as mp3, wav and ogg work too.
 4. Make the video again. The program finds the sentences, sets the loudness, and starts each sentence with its step.
 
-You can also let a computer read the lines. The first 4 lessons use the voice "Javohir" from vidIQ.
+You can also let a computer read the lines. Days 1 to 13 of the plan use the voice "Javohir" from vidIQ.
 
 Without a recording you get a video without sound, and the program shows you the lines to read.
 

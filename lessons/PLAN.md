@@ -5,7 +5,7 @@ One Short every day. Every video has the same form: the question, the code, 3 se
 - I ran every code with Python, so the answers are real.
 - I tested every idea with the video tool, and all of them work. The videos are 12 to 17 seconds long without a voice, and at most 20 seconds with a voice.
 - **Trap** is the wrong answer that I expect from many viewers. A good trap makes people write comments.
-- Days 1 to 4 are ready. If you start on 26 December, day 7 is 1 January and day 30 is 24 January. If you start on another day, still post day 7 on 1 January.
+- Days 1 to 13 are ready. If you start on 26 December, day 7 is 1 January and day 30 is 24 January. If you start on another day, still post day 7 on 1 January.
 
 ## For every upload
 
@@ -101,6 +101,8 @@ print(ages["Ali"])
 
 ### Day 5: The last item of a list
 
+**Ready:** `lessons/last_item.yaml`
+
 **Title:** nums[-1] xato beradimi?
 
 ```python
@@ -110,9 +112,11 @@ print(nums[-1])
 
 **Python prints:** `40` · **Trap:** Error
 
-**Why:** Minus bir roʻyxatning oxirgi elementini beradi.
+**Why:** Minus bir oxirgi elementni beradi.
 
 ### Day 6: `remove` deletes only the first match
+
+**Ready:** `lessons/remove.yaml`
 
 **Title:** remove(5) nechta 5 ni oʻchiradi?
 
@@ -130,6 +134,8 @@ print(nums)
 
 ### Day 7: `+=` adds to the old value (New Year special)
 
+**Ready:** `lessons/new_year.yaml`
+
 **Title:** Yangi yilni Python bilan kutib olamiz!
 
 ```python
@@ -140,9 +146,11 @@ print("Yangi yil:", year)
 
 **Python prints:** `Yangi yil: 2027` · **Trap:** `2026`
 
-**Why:** Ikkinchi qator eski qiymatga bir qoʻshadi. Yangi yilingiz bilan!
+**Why:** Ikkinchi qator unga bir qoʻshadi. Yangi yilingiz bilan!
 
 ### Day 8: Multiply first, then add
+
+**Ready:** `lessons/order.yaml`
 
 **Title:** 2 + 3 * 4 necha boʻladi?
 
@@ -152,9 +160,11 @@ print(2 + 3 * 4)
 
 **Python prints:** `14` · **Trap:** `20`
 
-**Why:** Avval koʻpaytirish: uch karra toʻrt, oʻn ikki. Keyin qoʻshish: ikki va oʻn ikki, oʻn toʻrt.
+**Why:** Avval koʻpaytirish: uch karra toʻrt, oʻn ikki. Keyin ikkini qoʻshamiz: oʻn toʻrt.
 
 ### Day 9: `/` always gives a number with a point
+
+**Ready:** `lessons/division.yaml`
 
 **Title:** 10 / 2 = 5 emasmi?
 
@@ -164,9 +174,11 @@ print(10 / 2)
 
 **Python prints:** `5.0` · **Trap:** `5`
 
-**Why:** Bu boʻlish har doim nuqtali son beradi. Butun son kerak boʻlsa, ikkita chiziq yozing.
+**Why:** Bu boʻlish har doim nuqtali son beradi. Butun son uchun ikkita chiziq yozing.
 
 ### Day 10: `//` and `%`: share and what is left
+
+**Ready:** `lessons/apples.yaml`
 
 **Title:** 7 ta olma, 2 kishi: // va % nima qiladi?
 
@@ -181,6 +193,8 @@ print(apples // 2, apples % 2)
 
 ### Day 11: `int` cuts, it does not round
 
+**Ready:** `lessons/int_price.yaml`
+
 **Title:** int(3.9) 4 boʻladimi?
 
 ```python
@@ -190,9 +204,11 @@ print(int(price))
 
 **Python prints:** `3` · **Trap:** `4`
 
-**Why:** int yaxlitlamaydi, nuqtadan keyingisini tashlab yuboradi. Yaxlitlash uchun round ishlating.
+**Why:** int yaxlitlamaydi, nuqtadan keyingisini olib tashlaydi. Yaxlitlash uchun round ishlating.
 
 ### Day 12: The computer cannot keep 0.1 exactly
+
+**Ready:** `lessons/tiny_error.yaml`
 
 **Title:** 0.1 + 0.2 = 0.3 emasmi?!
 
@@ -209,6 +225,8 @@ print(a == 0.3)
 
 ### Day 13: Text and text are joined, not added
 
+**Ready:** `lessons/text_plus.yaml`
+
 **Title:** "5" + "5" = 10 emasmi?
 
 ```python
@@ -219,7 +237,7 @@ print(a + b)
 
 **Python prints:** `55` · **Trap:** `10`
 
-**Why:** Qoʻshtirnoq ichidagi besh matn, matnlar esa yonma-yon ulanadi. Son kerak boʻlsa, int ishlating.
+**Why:** Bular matn, shuning uchun yonma-yon ulanadi. Son kerak boʻlsa, int ishlating.
 
 ### Day 14: Text times a number repeats the text
 

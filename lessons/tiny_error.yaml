@@ -1,0 +1,27 @@
+# Day 12 of PLAN.md
+question: "Bu kod nima chiqaradi?"
+
+code: |
+  a = 0.1 + 0.2
+  print(a == 0.3)
+
+steps:
+  - line: 2
+    show: guess
+    caption: "Sizningcha, nima chiqadi?"
+    say: "Sizningcha, nima chiqadi?"
+
+  - line: 2
+    show: output
+    caption: "Toʻgʻri topdingizmi?"
+    say: "Javob: False."
+
+  - line: 1
+    show: variable a
+    caption: "Kompyuter 0.1 ni aniq saqlamaydi"
+    say: "Kompyuter bu sonlarni aniq saqlay olmaydi."
+
+  - line: 2
+    show: variable round(a, 2)
+    caption: "Avval round, keyin solishtiring"
+    say: "Solishtirishdan oldin round ishlating."

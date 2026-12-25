@@ -1,0 +1,32 @@
+# Day 11 of PLAN.md
+question: "Bu kod nima chiqaradi?"
+
+code: |
+  price = 3.9
+  print(int(price))
+
+steps:
+  - line: 1
+    show: variable price
+    caption: "Narx: 3.9"
+    say: "Narx uch nuqta toʻqqiz."
+
+  - line: 2
+    show: guess
+    caption: "Sizningcha, nima chiqadi?"
+    say: "Sizningcha, nima chiqadi?"
+
+  - line: 2
+    show: output
+    caption: "Toʻgʻri topdingizmi?"
+    say: "Javob: uch."
+
+  - line: 2
+    show: variable int(price)
+    caption: "int yaxlitlamaydi"
+    say: "int yaxlitlamaydi, nuqtadan keyingisini olib tashlaydi."
+
+  - line: 2
+    show: variable round(price)
+    caption: "Yaxlitlash uchun round bor"
+    say: "Yaxlitlash uchun round ishlating."

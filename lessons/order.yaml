@@ -1,0 +1,26 @@
+# Day 8 of PLAN.md
+question: "Bu kod nima chiqaradi?"
+
+code: |
+  print(2 + 3 * 4)
+
+steps:
+  - line: 1
+    show: guess
+    caption: "Sizningcha, nima chiqadi?"
+    say: "Sizningcha, nima chiqadi?"
+
+  - line: 1
+    show: output
+    caption: "Toʻgʻri topdingizmi?"
+    say: "Javob: oʻn toʻrt."
+
+  - line: 1
+    show: variable 3 * 4
+    caption: "Avval koʻpaytirish: 3 * 4 = 12"
+    say: "Avval koʻpaytirish: uch karra toʻrt, oʻn ikki."
+
+  - line: 1
+    show: variable 2 + 3 * 4
+    caption: "Keyin qoʻshish: 2 + 12 = 14"
+    say: "Keyin ikkini qoʻshamiz: oʻn toʻrt."
