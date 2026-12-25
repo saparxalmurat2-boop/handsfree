@@ -2,6 +2,8 @@
 
 One lesson is one small file in this folder. You do not change any Python code.
 
+No idea for a lesson? [PLAN.md](PLAN.md) has 30 days of ideas with code and answers.
+
 First time only: `pip install -r requirements.txt` (Python 3.9 or newer).
 
 1. **Copy a lesson** that is close to your idea, and give the copy a new name, such as `my_lesson.yaml`.
