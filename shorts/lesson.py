@@ -105,6 +105,7 @@ class Lesson:
         Also returns the place where it stops, or None if it goes to the end.
         """
         name, inside = self.split(target)
+        self.value(target, line)  # a wrong index, such as nums[9], stops here
         length = len(self.value(name, line))
         if not isinstance(inside, ast.Slice):
             return [range(length)[self.value(ast.unparse(inside), line)]], None
@@ -113,6 +114,14 @@ class Lesson:
         end = slice(start, stop, step).indices(length)[1]
         places = list(range(length)[start:stop:step])
         return places, end if stop is not None and 0 <= end < length else None
+
+    def from_the_end(self, target, line):
+        """The places that the code counts from the end: nums[-1] gives {4: -1}."""
+        name, inside = self.split(target)
+        length = len(self.value(name, line))
+        ends = (inside.lower, inside.upper) if isinstance(inside, ast.Slice) else (inside,)
+        typed = [self.value(ast.unparse(end), line) for end in ends if end]
+        return {length + number: number for number in typed if isinstance(number, int) and number < 0}
 
     def split(self, target):
         """Splits nums[1:4] into its name and what is inside the brackets."""

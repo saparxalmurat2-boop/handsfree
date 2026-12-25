@@ -85,17 +85,32 @@ class LoopPicture(ListPicture):
         super().__init__(lesson, right)
 
     def place_variables(self, has_list):
-        """Finds the places of the variables. Returns where a list next to them has to end."""
+        """Finds (left, width) of every variable. Returns where a list next to them has to end."""
         def share(much):
             count = max(1, len(self.names))
             return ((RIGHT - LEFT) * much + style.LIST_GAP) / count - style.LIST_GAP
 
-        texts = {look_up(name, moment.after) for name in self.names for moment in self.lesson.moments}
         usual = min(style.VARIABLE_BOX, share(0.4 if has_list else 1))
-        self.variable_width = box_width(texts - {None}, usual, share(0.5 if has_list else 1))
-        beat = self.variable_width + style.LIST_GAP
-        first = RIGHT + style.LIST_GAP - beat * len(self.names) if has_list else LEFT
-        self.variables = [first + beat * i for i in range(len(self.names))]
+        most = share(0.5 if has_list else 1)
+        needs = {}
+        for name in self.names:
+            texts = {look_up(name, moment.after) for moment in self.lesson.moments}
+            needs[name] = box_width(texts - {None}, usual, RIGHT - LEFT)
+        widths = dict.fromkeys(needs, max(needs.values(), default=usual))
+        long = [name for name, need in needs.items() if need > most]
+        if long:  # a long value gets the space that the other boxes do not need
+            for name, need in needs.items():
+                label = text_width(name, style.FONT_CODE, style.LABEL_SIZE)
+                widths[name] = min(most, max(need, label))
+            free = most * len(widths) - sum(widths.values())
+            for name in long:
+                widths[name] += free / len(long)
+
+        first = left = RIGHT - sum(widths.values()) - style.LIST_GAP * (len(widths) - 1) if has_list else LEFT
+        self.variables = {}
+        for name, width in widths.items():
+            self.variables[name] = left, width
+            left += width + style.LIST_GAP
         return first - style.VARIABLE_GAP if has_list and self.names else RIGHT
 
     # ---- What happens in the loop ------------------------------------------
@@ -148,7 +163,7 @@ class LoopPicture(ListPicture):
             else:
                 box = f"list({shown})[{turn}]"
                 sums = {
-                    name: self.fill_in(moment, code, box) for name in self.names
+                    name: self.fill_in(moment, code, box, name) for name in self.names
                     if after[name] not in (None, before[name])
                 }
                 length = self.CHANGE if sums or boxes != old else self.OTHER
@@ -161,7 +176,7 @@ class LoopPicture(ListPicture):
             raise LessonError(f"The loop at line {step.line} is too long to show. Let it run about 10 times")
         return [replace(b, start=b.start * faster, length=b.length * faster) for b in beats]
 
-    def fill_in(self, moment, loop, box):
+    def fill_in(self, moment, loop, box, name):
         """The right side of "total = total + n", with the real values: 0 + 5.
 
         `box` is the code for the value in the box that the loop is at. If this value
@@ -191,7 +206,7 @@ class LoopPicture(ListPicture):
 
         text = ast.unparse(Fill().visit(node))
         width = text_width(plain(text), style.FONT_VALUE, style.SMALLEST_SIZE)
-        return text if width < self.variable_width - 40 else ""
+        return text if width < self.variables[name][1] - 40 else ""
 
     def busy(self, step):
         return self.loops[step].beats[-1].at(1) if step.show == "loop" else super().busy(step)
@@ -279,23 +294,24 @@ class LoopPicture(ListPicture):
                             if isinstance(node, ast.Name) and node.id in lights:
                                 lights[node.id] = smooth(part(age, beat.at(0.1), 0.3))
 
-        for name, left in zip(self.names, self.variables):
+        for name, (left, width) in self.variables.items():
             text, text_grow, grow = cells.look(name)
             if not grow:
                 continue
             height = style.LIST_BOX_HEIGHT * zoom
             value_box(
-                canvas, left, top + LABEL * zoom, self.variable_width, height,
-                text, self.variable_size(text, zoom), grow, text_grow, edge=min(1, lights[name]),
+                canvas, left, top + LABEL * zoom, width, height,
+                text, self.variable_size(name, text, zoom), grow, text_grow, edge=min(1, lights[name]),
             )
             # The name is under the box, where a list has its index numbers.
-            size = fit_size([name], style.FONT_CODE, style.LABEL_SIZE * zoom, self.variable_width)
+            size = fit_size([name], style.FONT_CODE, style.LABEL_SIZE * zoom, width)
             ink = mix(style.BACKGROUND, style.QUIET, part(cells.past[name][0][0], 0, 0.3))
-            x, y = left + self.variable_width / 2, top + LABEL * zoom + height + 38 * zoom
+            x, y = left + width / 2, top + LABEL * zoom + height + 38 * zoom
             canvas.middle_text(x, y, name, style.FONT_CODE, size, ink)
 
-    def variable_size(self, text, zoom):
-        return fit_size([plain(text)], style.FONT_VALUE, style.VALUE_SIZE * zoom, self.variable_width - 40)
+    def variable_size(self, name, text, zoom):
+        space = self.variables[name][1] - 40
+        return fit_size([plain(text)], style.FONT_VALUE, style.VALUE_SIZE * zoom, space)
 
     def draw_tag(self, canvas, top, zoom, loop, size, width, age):
         """The name of the loop variable, on top of the box that the loop is at."""
@@ -328,9 +344,9 @@ class LoopPicture(ListPicture):
         """A number flies out of its box and into the empty place in the variable."""
         text = beat.sums[name]
         before, number, _ = text.split(LIT, 2)
-        size = self.variable_size(text, zoom)
-        left = self.variables[self.names.index(name)] + self.variable_width / 2
-        left -= text_width(plain(text), style.FONT_VALUE, size) / 2
+        size = self.variable_size(name, text, zoom)
+        left, width = self.variables[name]
+        left += (width - text_width(plain(text), style.FONT_VALUE, size)) / 2
         left += text_width(before, style.FONT_VALUE, size)
         land = left + text_width(number, style.FONT_VALUE, size) / 2
 

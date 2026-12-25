@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from math import sin
 
 import style
-from shorts.canvas import LEFT, RIGHT, fit_size, mix
+from shorts.canvas import LEFT, RIGHT, fit_size, mix, text_width
 from shorts.lesson import LessonError
 from shorts.pictures.parts import LABEL, Cells, Picture, as_typed, box_width, label, pill, value_box
 from shorts.timing import flash, part, pop, smooth
@@ -19,6 +19,7 @@ class Look:
     dark: float = 0   # it fades
     start: float = 0  # its index number gets a yellow pill
     stop: float = 0   # its index number gets a red ring, because the code stops before it
+    minus: int = 0    # its index number in the code, if the code counts from the end, such as -1
     full: float = 1   # the size of its value; 0 while the value flies away
 
 
@@ -106,7 +107,9 @@ class ListPicture(Picture):
         if step.show != "slice":
             return looks
         taken, stop = self.lesson.picked(step.target, step.line)
+        minus = self.lesson.from_the_end(step.target, step.line)
         for i, look in enumerate(looks):
+            look.minus = minus.get(i, 0)
             look.dark = smooth(part(age, 0, 0.3))
             if i in taken:
                 look.light = part(age, self.take_time(taken.index(i)), 0.32)
@@ -157,14 +160,18 @@ class ListPicture(Picture):
         y -= 14 * (1 - come)
         ink = mix(style.RUNNING_LINE, style.QUIET, smooth(part(age, 0.45, 0.45)))
         ink = mix(style.BACKGROUND, mix(ink, style.RUNNING_LINE, look.light), come)
+        if look.minus and (look.start or look.stop):
+            number = look.minus
+        size = round(style.INDEX_SIZE * zoom)
+        wide = max(68 * zoom, text_width(str(number), style.FONT_VALUE, size) + 20 * zoom)
         if look.start:
-            pill(canvas, x, y, 68 * zoom, 52 * zoom, style.RUNNING_LINE, pop(look.start))
+            pill(canvas, x, y, wide, 52 * zoom, style.RUNNING_LINE, pop(look.start))
             ink = mix(ink, style.BACKGROUND, look.start)
         elif look.stop:
             x += sin(look.stop * 14) * 9 * (1 - look.stop)  # shakes: "no"
-            pill(canvas, x, y, 68 * zoom, 52 * zoom, style.LEFT_OUT, pop(look.stop), border=4)
+            pill(canvas, x, y, wide, 52 * zoom, style.LEFT_OUT, pop(look.stop), border=4)
             ink = mix(ink, style.LEFT_OUT, look.stop)
-        canvas.middle_text(x, y, str(number), style.FONT_VALUE, style.INDEX_SIZE * zoom, ink)
+        canvas.middle_text(x, y, str(number), style.FONT_VALUE, size, ink)
 
     def glow(self, started):
         for step, age in started:
