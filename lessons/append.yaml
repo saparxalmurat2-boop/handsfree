@@ -1,0 +1,34 @@
+# The question on top of the video.
+question: "Bu kod nima chiqaradi?"
+
+# The Python code. It really runs, and the video shows its real output.
+code: |
+  nums = [10, 20, 30]
+  nums.append(40)
+  print(len(nums))
+
+# The steps, from first to last. Each step says:
+#   line     which line of the code is running
+#   show     what to draw under the code
+#   caption  a short text in Uzbek
+steps:
+  - line: 1
+    show: list nums
+    caption: "Roʻyxatda 3 ta son bor"
+
+  - line: 3
+    show: guess
+    caption: "Sizningcha, nima chiqadi?"
+
+  - line: 3
+    show: output
+    caption: "Toʻgʻri topdingizmi?"
+
+  # The same list again, but at line 2: the new box comes by itself.
+  - line: 2
+    show: list nums
+    caption: "40 oxiriga qoʻshildi"
+
+  - line: 3
+    show: variable len(nums)
+    caption: "len 4 ta sonni sanadi"

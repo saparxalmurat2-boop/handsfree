@@ -4,27 +4,28 @@ One lesson is one small file in this folder. You do not change any Python code.
 
 First time only: `pip install -r requirements.txt` (Python 3.9 or newer).
 
-1. **Copy a lesson** that is close to your idea, and give the copy a new name, such as `append.yaml`.
+1. **Copy a lesson** that is close to your idea, and give the copy a new name, such as `my_lesson.yaml`.
    - `slicing.yaml` for lists and text
+   - `append.yaml` for a list that changes
    - `for_loop.yaml` for loops and variables
    - `dictionary.yaml` for dictionaries
 2. **Change the question and the code.** The code really runs, and it must print something.
 3. **Write the steps.** They say what happens in the video, from first to last.
-4. **Look at it:** `python make.py lessons/append.yaml --preview` makes `out/append_preview.png`.
-5. **Make the video:** `python make.py lessons/append.yaml` makes `out/append.mp4`.
+4. **Look at it:** `python make.py lessons/my_lesson.yaml --preview` makes `out/my_lesson_preview.png`.
+5. **Make the video:** `python make.py lessons/my_lesson.yaml` makes `out/my_lesson.mp4`.
 
 If something is wrong or does not fit, the program tells you what to fix.
 
 ## Example
 
+This is `append.yaml`:
+
 ```yaml
 question: "Bu kod nima chiqaradi?"
-
 code: |
-  nums = [1, 2, 3]
-  nums.append(4)
+  nums = [10, 20, 30]
+  nums.append(40)
   print(len(nums))
-
 steps:
   - line: 1
     show: list nums
@@ -37,10 +38,13 @@ steps:
   - line: 3
     show: output
     caption: "Toʻgʻri topdingizmi?"
-
   - line: 2
     show: list nums
-    caption: "4 oxiriga qoʻshildi"
+    caption: "40 oxiriga qoʻshildi"
+
+  - line: 3
+    show: variable len(nums)
+    caption: "len 4 ta sonni sanadi"
 ```
 
 Every step has three parts:
@@ -53,10 +57,10 @@ Every step has three parts:
 
 | Write this | The video shows |
 |---|---|
-| `list nums` | The list as boxes with index numbers. A text gets one box for each letter. |
+| `list nums` | The list as boxes with index numbers. A text gets one box for each letter. Write it again at a later line to show how the list changed. |
 | `index nums` | The index numbers come one by one. |
 | `slice nums[1:4]` | The boxes that the code takes light up. `nums[0]` and `nums[-1]` work too. |
-| `variable total` | One box with the value of `total`. |
+| `variable total` | One box with the value of `total`. `len(nums)` works too. |
 | `loop` | The whole loop, turn by turn. `line` is the line with `for` or `while`. Before a `for` loop, show its list. |
 | `dict ages` | The dictionary as cards: the key on top, the value below. |
 | `change ages["Ali"]` | The old value goes away and the new one comes. |
