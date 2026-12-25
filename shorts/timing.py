@@ -1,0 +1,61 @@
+"""When things happen. All times are in seconds."""
+
+from math import pi, sin
+
+import style
+from shorts.lesson import LessonError
+
+PAUSE = 0.5  # after an animation, before the next step
+
+
+def part(age, start, length):
+    """How much of a movement is done: 0 before it starts, 1 after it ends."""
+    return min(1.0, max(0.0, (age - start) / length))
+
+
+def smooth(x):
+    """Slow at the start and at the end."""
+    return x * x * (3 - 2 * x)
+
+
+def pop(x):
+    """Goes a bit too far and comes back."""
+    return 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2
+
+
+def flash(x):
+    """Up, and down again."""
+    return sin(pi * x)
+
+
+def step_lengths(steps, busy):
+    """How long each step stays on the screen.
+
+    A step gets the time to read its caption and to finish its animation. `busy`
+    says how long each animation is. Then the video is made longer or shorter so
+    that it fits between SHORTEST and LONGEST. The guess always keeps its time.
+    """
+    least, wish = [], []
+    for step, needs in zip(steps, busy):
+        if step.show == "guess":
+            least.append(style.GUESS)
+            wish.append(style.GUESS)
+        else:
+            least.append(needs + PAUSE)
+            wish.append(max(needs + PAUSE, 0.6 + len(step.caption) / style.LETTERS_PER_SECOND))
+    wish[-1] += style.LAST_LOOK
+
+    total = style.INTRO + sum(wish)
+    if total > style.LONGEST:
+        spare = sum(wish) - sum(least)
+        cut = (total - style.LONGEST) / spare if spare else 2
+        if cut > 1:
+            raise LessonError(
+                f"This lesson needs {style.INTRO + sum(least):.0f} seconds, but a video can have "
+                f"{style.LONGEST}. Take out a step or make the code shorter"
+            )
+        wish = [w - (w - l) * cut for w, l in zip(wish, least)]
+    elif total < style.SHORTEST:
+        extra = (style.SHORTEST - total) / sum(step.show != "guess" for step in steps)
+        wish = [w + (step.show != "guess") * extra for w, step in zip(wish, steps)]
+    return [round(w * style.FPS) / style.FPS for w in wish]

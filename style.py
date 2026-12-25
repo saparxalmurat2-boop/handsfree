@@ -6,6 +6,15 @@ Sizes are in pixels of the 1080x1920 video.
 # ---- Picture ---------------------------------------------------------------
 WIDTH = 1080
 HEIGHT = 1920
+FPS = 30  # pictures in one second
+
+# ---- Time, in seconds ------------------------------------------------------
+SHORTEST = 12
+LONGEST = 20
+INTRO = 1.2              # only the question and the code
+GUESS = 3                # the answer is hidden for this long
+LAST_LOOK = 1.2          # extra time at the end
+LETTERS_PER_SECOND = 15  # how fast people read a caption
 
 # ---- Safe zone -------------------------------------------------------------
 # Text never goes into these margins. YouTube puts the like, comment and share
@@ -69,6 +78,7 @@ INDEX_SIZE = 38      # numbers under the boxes
 CAPTION_SIZE = 54
 OUTPUT_SIZE = 62
 LABEL_SIZE = 34      # "nums" and "Natija"
+SMALLEST_SIZE = 24   # text that needs to be smaller than this is too long
 
 # ---- Boxes and spaces ------------------------------------------------------
 QUESTION_WIDTH = 596   # Py needs the space to the right of the question
@@ -77,7 +87,8 @@ LINE_HEIGHT = 76       # one line of code
 CORNER = 28            # how round the big boxes are
 PADDING = 24           # above and below the code
 INSET = 30             # left and right of the text inside a big box
-GAP = 32               # between the code and the list
+GAP = 32               # between the code and the picture
+CAPTION_HEIGHT = 124   # between the picture and the output
 
 LIST_BOX = 156         # widest box of a list; long lists get thinner boxes
 LIST_BOX_HEIGHT = 132
@@ -87,7 +98,10 @@ TAKEN_UP = 14          # how far a taken box moves up
 TAKEN_EDGE = 6         # its yellow edge
 FADE = 0.6             # how dark the boxes get that are not taken
 
-OUTPUT_HEIGHT = 124
+OUTPUT_HEIGHT = 124    # for one line of output
+OUTPUT_LINE = 66       # for each line more
+
+SMALLEST_ZOOM = 0.7    # long lessons shrink, but not more than this
 
 # ---- Words on the screen ---------------------------------------------------
 OUTPUT_LABEL = "Natija"

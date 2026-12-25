@@ -1,36 +1,22 @@
-"""Draws one picture of a lesson.
+"""Puts a whole lesson on the screen.
 
-From top to bottom: the question and Py, the code, the list, the caption and
-the output. All colours and sizes come from style.py.
+From top to bottom: the question and Py, the code, the picture, the caption and
+the output. Scene(lesson).draw(t) gives the picture at t seconds.
 """
+
+from math import ceil
 
 from pygments.lexers import PythonLexer
 from pygments.token import Comment, Keyword, Name, Number, Operator, String
 
 import style
 from shorts import py_snake
-from shorts.canvas import Canvas, cap_height, fit_size, font, mix, text_width
-
-# Text stays between these lines.
-LEFT = style.SAFE_LEFT
-RIGHT = style.WIDTH - style.SAFE_RIGHT
-TOP = style.SAFE_TOP
-BOTTOM = style.HEIGHT - style.SAFE_BOTTOM
-
-
-def two_lines(text):
-    """Splits the question into two lines of about the same length."""
-    words = text.split()
-    ways = [(" ".join(words[:i]), " ".join(words[i:])) for i in range(1, len(words))]
-    return min(ways, key=lambda way: max(map(len, way)), default=[text])
-
-
-def draw_question(canvas, question):
-    lines, name = two_lines(question), style.FONT_QUESTION
-    size = fit_size(lines, name, style.QUESTION_SIZE, style.QUESTION_WIDTH)
-    first = TOP - font(name, size).getbbox(lines[0], anchor="ls")[1]
-    for i, line in enumerate(lines):
-        canvas.text(LEFT, first + i * size * 1.14, line, name, size, style.TEXT)
+from shorts.canvas import (
+    BOTTOM, LEFT, RIGHT, TOP, Canvas, cap_height, fit_size, font, mix, text_width, two_lines,
+)
+from shorts.lesson import LessonError
+from shorts.pictures import ListPicture
+from shorts.timing import flash, part, pop, smooth, step_lengths
 
 
 def colour_name(token):
@@ -46,112 +32,180 @@ def colour_name(token):
     return "text"
 
 
-def write_code(canvas, code, x, top, size, colours):
-    name = style.FONT_CODE
-    base = top + (style.LINE_HEIGHT + cap_height(name, size)) / 2
-    at = x
-    for token, text in PythonLexer(stripnl=False).get_tokens("\n".join(code)):
-        for i, part in enumerate(text.split("\n")):
-            if i:
-                base, at = base + style.LINE_HEIGHT, x
-            if part:
-                canvas.text(at, base, part, name, size, colours[colour_name(token)])
-                at += text_width(part, name, size)
+class Scene:
+    def __init__(self, lesson):
+        self.lesson = lesson
+        shows = [step.show for step in lesson.steps]
+        self.picture = ListPicture(lesson) if set(shows) & set(ListPicture.SHOWS) else None
 
+        # When every step starts. Times are whole pictures, 30 in a second.
+        lengths = step_lengths(lesson.steps, [self.busy(step) for step in lesson.steps])
+        times = [style.INTRO + sum(lengths[:i]) for i in range(len(lengths) + 1)]
+        *self.starts, self.end = [round(time * style.FPS) / style.FPS for time in times]
+        self.guess = self.starts[shows.index("guess")]
+        self.answer = self.starts[shows.index("output")]
 
-def draw_code(canvas, code, running):
-    """The code box, the running line and Py. Returns where the box ends."""
-    top = TOP + style.QUESTION_HEIGHT
-    bottom = top + 2 * style.PADDING + style.LINE_HEIGHT * len(code)
-    line_top = top + style.PADDING + style.LINE_HEIGHT * (running - 1)
-    size = fit_size(code, style.FONT_CODE, style.CODE_SIZE, RIGHT - LEFT - 2 * style.INSET)
-    place = LEFT + style.INSET, top + style.PADDING, size
+        # When the yellow bar goes to which line.
+        self.moves = []
+        for step, start in zip(lesson.steps, self.starts):
+            if not self.moves or self.moves[-1][1] != step.line:
+                self.moves.append((start, step.line))
 
-    canvas.box(LEFT, top, RIGHT, bottom, style.CORNER, style.PANEL)
-    write_code(canvas, code, *place, style.CODE)
+        self.find_places()
+        self.draw_still_parts()
 
-    # A yellow page has the same code in dark letters. We see the page only
-    # through the bar, so the letters change exactly at the edge of the bar.
-    page = Canvas(colour=style.RUNNING_LINE)
-    write_code(page, code, *place, style.CODE_ON_RUNNING_LINE)
-    canvas.box(LEFT + 12, line_top + 2, RIGHT - 12, line_top + style.LINE_HEIGHT - 2, 16, page)
+    def busy(self, step):
+        """How many seconds the animation of a step needs."""
+        if self.picture and step.show in self.picture.SHOWS:
+            return self.picture.busy(step)
+        return 0.6
 
-    py_snake.draw(canvas, RIGHT, top, line_top + style.LINE_HEIGHT / 2)
-    return bottom
+    def find_places(self):
+        """Where everything goes. A long lesson gets a zoom smaller than 1."""
+        rows = len(self.lesson.code)
+        heights = [
+            style.QUESTION_HEIGHT,
+            2 * style.PADDING + style.LINE_HEIGHT * rows,
+            style.GAP + self.picture.height if self.picture else 0,
+            style.CAPTION_HEIGHT,
+            style.OUTPUT_HEIGHT + style.OUTPUT_LINE * (len(self.lesson.output) - 1),
+        ]
+        self.zoom = min(1, (BOTTOM - TOP) / sum(heights))
+        if self.zoom < style.SMALLEST_ZOOM:
+            raise LessonError("This is too much for one Short. Use fewer lines of code or print less")
+        ends = [TOP + self.zoom * sum(heights[: i + 1]) for i in range(len(heights))]
+        self.code_top, self.code_end, self.picture_end, self.output_top, self.output_end = ends
+        self.line_height = style.LINE_HEIGHT * self.zoom
 
+    def line_middle(self, line):
+        return self.code_top + style.PADDING * self.zoom + self.line_height * (line - 0.5)
 
-def draw_list(canvas, top, name, values, taken=None, stop=None):
-    """A list as boxes with index numbers. Returns where the drawing ends.
+    # ---- Parts that never move, drawn once ---------------------------------
 
-    `taken` are the places that a slice takes, `stop` is where it stops.
-    """
-    canvas.text(LEFT, top + 26, name, style.FONT_CODE, style.LABEL_SIZE, style.QUIET)
-    top += 58
-    room = (RIGHT - LEFT - style.LIST_GAP * (len(values) - 1)) / len(values)
-    width, height = min(style.LIST_BOX, room), style.LIST_BOX_HEIGHT
-    size = fit_size(values, style.FONT_VALUE, style.VALUE_SIZE, width - 20)
-    index_y = top + height + 38
+    def draw_still_parts(self):
+        self.base = Canvas()
+        self.draw_question(self.base)
+        self.base.box(LEFT, self.code_top, RIGHT, self.code_end, style.CORNER, style.PANEL)
+        self.write_code(self.base, style.CODE)
 
-    for i, value in enumerate(values):
-        left = LEFT + i * (width + style.LIST_GAP)
-        middle = left + width / 2
-        on = taken is not None and i in taken
-        off = taken is not None and i not in taken
-        box_top = top - style.TAKEN_UP if on else top
-        place = left, box_top, left + width, box_top + height, style.LIST_CORNER
+        # A yellow page has the same code in dark letters. We see the page only
+        # through the bar, so the letters change exactly at the edge of the bar.
+        self.page = Canvas(colour=style.RUNNING_LINE)
+        self.write_code(self.page, style.CODE_ON_RUNNING_LINE)
 
-        colour = mix(style.BOX, style.BACKGROUND, style.FADE if off else 0)
-        canvas.box(*place, colour)
-        if on:
-            canvas.box(*place, style.RUNNING_LINE, border=style.TAKEN_EDGE)
-        ink = mix(style.TEXT, colour, style.FADE * 0.75 if off else 0)
-        canvas.middle_text(middle, box_top + height / 2, value, style.FONT_VALUE, size, ink)
+    def draw_question(self, canvas):
+        lines, name = two_lines(self.lesson.question), style.FONT_QUESTION
+        size = fit_size(lines, name, style.QUESTION_SIZE * self.zoom, style.QUESTION_WIDTH)
+        first = TOP - font(name, size).getbbox(lines[0], anchor="ls")[1]
+        for i, line in enumerate(lines):
+            canvas.text(LEFT, first + i * size * 1.14, line, name, size, style.TEXT)
 
-        ink = style.RUNNING_LINE if on else style.QUIET
-        pill = middle - 34, index_y - 26, middle + 34, index_y + 26, 26
-        if on and i == taken[0]:
-            canvas.box(*pill, style.RUNNING_LINE)
-            ink = style.BACKGROUND
-        elif i == stop:
-            canvas.box(*pill, style.LEFT_OUT, border=4)
-            ink = style.LEFT_OUT
-        canvas.middle_text(middle, index_y, str(i), style.FONT_VALUE, style.INDEX_SIZE, ink)
-    return index_y + 26
+    def write_code(self, canvas, colours):
+        code, name = self.lesson.code, style.FONT_CODE
+        size = fit_size(code, name, style.CODE_SIZE * self.zoom, RIGHT - LEFT - 2 * style.INSET)
+        row, x = 1, LEFT + style.INSET
+        for token, text in PythonLexer(stripnl=False).get_tokens("\n".join(code)):
+            for i, piece in enumerate(text.split("\n")):
+                if i:
+                    row, x = row + 1, LEFT + style.INSET
+                if piece.strip():
+                    base = self.line_middle(row) + cap_height(name, size) / 2
+                    canvas.text(x, base, piece, name, size, colours[colour_name(token)])
+                x += text_width(piece, name, size)
 
+    # ---- One moment of the video -------------------------------------------
 
-def draw_output(canvas, lines):
-    """The output box. Returns where it starts."""
-    top = BOTTOM - style.OUTPUT_HEIGHT
-    middle = (top + BOTTOM) / 2
-    canvas.box(LEFT, top, RIGHT, BOTTOM, style.CORNER, style.OUTPUT)
-    canvas.box(LEFT, top, RIGHT, BOTTOM, style.CORNER, style.BORDER, border=3)
+    def draw(self, t):
+        canvas = self.base.copy()
+        started = [(s, t - start) for s, start in zip(self.lesson.steps, self.starts) if t >= start]
+        line_y = self.draw_running_line(canvas, t)
+        py_snake.draw(canvas, RIGHT, self.code_top, line_y, t, self.starts, self.guess, self.answer)
+        if self.picture:
+            self.picture.draw(canvas, self.code_end + style.GAP * self.zoom, self.zoom, started)
+        self.draw_caption(canvas, started)
+        self.draw_output(canvas, t, started)
+        return canvas
 
-    left, name, size = LEFT + style.INSET, style.FONT_CAPTION, style.LABEL_SIZE
-    canvas.text(left, middle + cap_height(name, size) / 2, style.OUTPUT_LABEL, name, size, style.QUIET)
-    left += text_width(style.OUTPUT_LABEL, name, size) + 32
+    def draw_running_line(self, canvas, t):
+        """The yellow bar. Returns the height that Py points at."""
+        past = [(start, line) for start, line in self.moves if t >= start]
+        if not past:
+            return self.line_middle(self.moves[0][1])
+        start, line = past[-1]
+        moved = smooth(part(t - start, 0, 0.3))
+        y, left = self.line_middle(line), LEFT + 12
+        if len(past) == 1:  # the bar comes out of Py's tail
+            left = RIGHT - 12 - self.line_height - (RIGHT - LEFT - 24 - self.line_height) * moved
+        else:
+            before = self.line_middle(past[-2][1])
+            y = before + (y - before) * moved
+        half = self.line_height / 2 - 2
+        canvas.box(left, y - half, RIGHT - 12, y + half, 16, self.page)
+        return y
 
-    name = style.FONT_VALUE
-    size = fit_size(lines, name, style.OUTPUT_SIZE, RIGHT - style.INSET - left)
-    canvas.text(left, middle + cap_height(name, size) / 2, lines[0], name, size, style.TEXT)
-    return top
+    def draw_caption(self, canvas, started):
+        if not started:
+            return
+        step, age = started[-1]
+        text, come = step.caption, smooth(part(age, 0.12, 0.25))
+        if len(started) > 1 and age < 0.12:  # the caption before this one goes away
+            text, come = started[-2][0].caption, 1 - age / 0.12
+        if not come:
+            return
+        name, biggest = style.FONT_CAPTION, style.CAPTION_SIZE * self.zoom
+        lines = [text]
+        if text_width(text, name, round(biggest * 0.8)) > RIGHT - LEFT:
+            lines, biggest = two_lines(text), biggest * 0.8
+        size = fit_size(lines, name, biggest, RIGHT - LEFT)
+        middle = (self.picture_end + self.output_top) / 2
+        middle += 14 * (1 - come) if age >= 0.12 else 0
+        for i, line in enumerate(lines):
+            y = middle + (i - (len(lines) - 1) / 2) * size * 1.2 + cap_height(name, size) / 2
+            canvas.text(LEFT, y, line, name, size, mix(style.BACKGROUND, style.TEXT, come))
 
+    def draw_output(self, canvas, t, started):
+        zoom, lines = self.zoom, self.lesson.output
+        top, end = self.output_top, self.output_end
+        shown, grow = t >= self.answer, part(t, self.answer, 0.35)
+        new = 1 - part(t, self.answer, 1.0) if shown else 0
+        canvas.box(LEFT, top, RIGHT, end, style.CORNER, style.OUTPUT)
+        edge = mix(style.BORDER, style.RUNNING_LINE, new)
+        canvas.box(LEFT, top, RIGHT, end, style.CORNER, edge, border=3 + 3 * new)
 
-def draw_caption(canvas, caption, top, bottom):
-    name = style.FONT_CAPTION
-    size = fit_size([caption], name, style.CAPTION_SIZE, RIGHT - LEFT)
-    canvas.text(LEFT, (top + bottom + cap_height(name, size)) / 2, caption, name, size, style.TEXT)
+        first = top + style.OUTPUT_HEIGHT * zoom / 2
+        left, name, size = LEFT + style.INSET, style.FONT_CAPTION, round(style.LABEL_SIZE * zoom)
+        base = first + cap_height(name, size) / 2
+        canvas.text(left, base, style.OUTPUT_LABEL, name, size, style.QUIET)
+        left += text_width(style.OUTPUT_LABEL, name, size) + 32
 
+        name = style.FONT_VALUE
+        biggest = style.OUTPUT_SIZE if len(lines) == 1 else style.OUTPUT_LINE * 0.8
+        size = fit_size(lines, name, biggest * zoom, RIGHT - style.INSET - left)
+        if not shown:
+            self.draw_countdown(canvas, t, left, (top + end) / 2, size)
+            return
+        size = max(1, round(size * (0.6 + 0.4 * pop(grow))))
+        glow = list(self.picture.glow(started)) if self.picture else []
+        for row, line in enumerate(lines):
+            x, base = left, first + style.OUTPUT_LINE * zoom * row + cap_height(name, size) / 2
+            cuts = sorted({0, len(line), *(i for r, a, b, _ in glow if r == row for i in (a, b))})
+            for a, b in zip(cuts, cuts[1:]):
+                light = max((much for r, c, d, much in glow if r == row and c <= a and b <= d), default=0)
+                canvas.text(x, base, line[a:b], name, size, mix(style.TEXT, style.RUNNING_LINE, light))
+                x += text_width(line[a:b], name, size)
 
-def draw_still(lesson):
-    """The picture at the end of a slice lesson, with everything on the screen."""
-    canvas = Canvas()
-    last = lesson.steps[-1]
-    name = last.target.split("[")[0]
-    values = [repr(value) for value in lesson.value(name)]
-
-    draw_question(canvas, lesson.question)
-    code_end = draw_code(canvas, lesson.code, last.line)
-    list_end = draw_list(canvas, code_end + style.GAP, name, values, *lesson.picked(last.target))
-    output_top = draw_output(canvas, lesson.output)
-    draw_caption(canvas, last.caption, list_end, output_top)
-    return canvas
+    def draw_countdown(self, canvas, t, left, middle, size):
+        """A question mark, and in the guess step a ring that counts 3, 2, 1."""
+        name, age = style.FONT_VALUE, t - self.guess
+        light = part(age, 0, 0.25)
+        beat = 1 + 0.12 * flash(age % 1) * (light > 0)
+        width = text_width("?", name, size)
+        ink = mix(style.QUIET, style.RUNNING_LINE, light)
+        canvas.middle_text(left + width / 2, middle, "?", name, size * beat, ink)
+        if light:
+            radius = 42 * self.zoom * pop(light)
+            x = RIGHT - style.INSET - 42 * self.zoom
+            canvas.ring(x, middle, radius, 7, style.BORDER)
+            canvas.ring(x, middle, radius, 7, style.RUNNING_LINE, 1 - age / style.GUESS)
+            number = str(ceil(style.GUESS - age))
+            canvas.middle_text(x, middle, number, name, 42 * self.zoom * pop(light), style.TEXT)
