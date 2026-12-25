@@ -71,7 +71,7 @@ Every step has these parts:
 | `list nums` | The list as boxes with index numbers. A text gets one box for each letter. Write it again at a later line to show how the list changed. |
 | `index nums` | The index numbers come one by one. |
 | `slice nums[1:4]` | The boxes that the code takes light up. `nums[0]` and `nums[-1]` work too. |
-| `variable total` | One box with the value of `total`. `len(nums)` works too. |
+| `variable total` | One box with the value of `total`. `len(nums)` and `n > 3` work too. |
 | `loop` | The whole loop, turn by turn. `line` is the line with `for` or `while`. Before a `for` loop, show its list. |
 | `dict ages` | The dictionary as cards: the key on top, the value below. |
 | `change ages["Ali"]` | The old value goes away and the new one comes. |

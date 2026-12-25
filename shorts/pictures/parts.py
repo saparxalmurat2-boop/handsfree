@@ -24,9 +24,9 @@ def plain(text):
     return text.replace(LIT, "")
 
 
-def box_width(texts, usual, most):
+def box_width(texts, usual, most, size=style.LONG_VALUE):
     """The width of a box. A long text makes it wider than usual, if there is space."""
-    sizes = [text_width(plain(text), style.FONT_VALUE, style.LONG_VALUE) for text in texts]
+    sizes = [text_width(plain(text), style.FONT_VALUE, size) for text in texts]
     return min(max(usual, max(sizes, default=0) + 40), most)
 
 

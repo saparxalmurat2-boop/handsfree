@@ -92,11 +92,15 @@ class LoopPicture(ListPicture):
 
         usual = min(style.VARIABLE_BOX, share(0.4 if has_list else 1))
         most = share(0.5 if has_list else 1)
-        needs = {}
-        for name in self.names:
-            texts = {look_up(name, moment.after) for moment in self.lesson.moments}
-            needs[name] = box_width(texts - {None}, usual, RIGHT - LEFT)
+        texts = {
+            name: {look_up(name, moment.after) for moment in self.lesson.moments} - {None}
+            for name in self.names
+        }
+        needs = {name: box_width(texts[name], usual, RIGHT - LEFT) for name in self.names}
         widths = dict.fromkeys(needs, max(needs.values(), default=usual))
+        if not has_list:  # there is space, so all the values can have the same big letters
+            big = [box_width(texts[name], usual, most, style.VALUE_SIZE) for name in self.names]
+            widths = {name: max(width, *big) for name, width in widths.items()}
         long = [name for name, need in needs.items() if need > most]
         if long:  # a long value gets the space that the other boxes do not need
             for name, need in needs.items():
@@ -184,11 +188,13 @@ class LoopPicture(ListPicture):
         """
         node = self.statement(moment.line)
         if isinstance(node, ast.AugAssign):  # total += n
-            node = ast.BinOp(node.target, node.op, node.value)
+            changed, node = [node.target], ast.BinOp(node.target, node.op, node.value)
         elif isinstance(node, ast.Assign):
-            node = node.value
+            changed, node = node.targets, node.value
         else:
             return ""
+        if ast.unparse(ast.parse(name)) not in map(ast.unparse, changed):
+            return ""  # "n > 3" changes with n, but the sum is only for n
 
         def names(code):
             return {part.id for part in ast.walk(code) if isinstance(part, ast.Name)}
