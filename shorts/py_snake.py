@@ -7,88 +7,39 @@ code box, looks at the running line and points at it with the tail.
 from math import hypot, pi, sin
 
 import style
+from shorts.canvas import Canvas
+from shorts.lines import Tube, curve, stroke
 from shorts.timing import flash, part, smooth
 
-GAP = 4       # pixels between the points of a curve
+GAP = 4       # pixels between the points of the body
 EDGE = 4      # dark edge that keeps Py apart from what is behind
 TURN = -0.14  # how much the head leans
 EGG = 0.12    # the nose is a bit thinner than the back of the head
 
 
-def curve(corners, gap=GAP):
-    """A smooth line through the corners, as points `gap` pixels apart."""
-    p = [corners[0], *corners, corners[-1]]
-    fine = []
-    for a, b, c, d in zip(p, p[1:], p[2:], p[3:]):
-        for i in range(12):
-            t = i / 12
-            fine.append(tuple(
-                0.5 * (2 * b[k] + (c[k] - a[k]) * t
-                       + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t ** 2
-                       + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t ** 3)
-                for k in (0, 1)
-            ))
-    fine.append(corners[-1])
-    points, at = [fine[0]], gap
-    for (x0, y0), (x1, y1) in zip(fine, fine[1:]):
-        length = hypot(x1 - x0, y1 - y0)
-        while at <= length:
-            points.append((x0 + (x1 - x0) * at / length, y0 + (y1 - y0) * at / length))
-            at += gap
-        at -= length
-    return points
+class SmallCanvas(Canvas):
+    """The same picture, but Py gets smaller on it. The point x, y stays in its place."""
 
+    def __init__(self, canvas, x, y, zoom):
+        self.image, self.x, self.y, self.zoom = canvas.image, x, y, zoom
 
-class Tube:
-    """A thick line. `thickness` gives the half width at each point."""
-
-    def __init__(self, points, thickness):
-        self.ribs = []
-        for i, (x, y) in enumerate(points):
-            (x0, y0), (x1, y1) = points[max(i - 1, 0)], points[min(i + 1, len(points) - 1)]
-            length = hypot(x1 - x0, y1 - y0) or 1
-            self.ribs.append((x, y, (x1 - x0) / length, (y1 - y0) / length, thickness(i)))
-
-    def at(self, i, side, more=0, bend=0):
-        """A point across the line: side -1 is Py's back, 0 the middle, 1 the belly."""
-        x, y, dx, dy, half = self.ribs[i]
-        half += more
-        ahead = bend * half * (1 - side * side)
-        return x - dy * half * side + dx * ahead, y + dx * half * side + dy * ahead
-
-    def draw(self, canvas, fill, back=-1, belly=1, more=0):
-        one = [self.at(i, back, more) for i in range(len(self.ribs))]
-        other = [self.at(i, belly, more) for i in range(len(self.ribs))]
-        canvas.polygons(list(zip(one, one[1:], other[1:], other)), fill)
-
-    def cap(self, canvas, i, fill, more=0):
-        x, y, _, _, half = self.ribs[i]
-        canvas.oval(x, y, half + more, half + more, fill)
-
-    def stripe(self, canvas, i, width, fill, back=-1, belly=1):
-        """A stripe across the line, a bit round like on a real body."""
-        sides = [back + (belly - back) * k / 8 for k in range(9)]
-        canvas.polygons([
-            [self.at(i, s, bend=0.3) for s in sides]
-            + [self.at(i + width, s, bend=0.3) for s in reversed(sides)]
+    def polygons(self, shapes, fill):
+        super().polygons([
+            [(self.x + (x - self.x) * self.zoom, self.y + (y - self.y) * self.zoom) for x, y in shape]
+            for shape in shapes
         ], fill)
 
 
-def stroke(canvas, corners, half, fill):
-    """A thin curved line with round ends."""
-    line = Tube(curve(corners), lambda i: half)
-    line.draw(canvas, fill)
-    line.cap(canvas, 0, fill)
-    line.cap(canvas, -1, fill)
-
-
-def draw(canvas, right, top, line_y, t, taps, guess, answer):
+def draw(canvas, right, top, zoom, line_y, t, taps, guess, answer):
     """Py at t seconds.
 
     `right`, `top` is the corner of the code box that Py lies on. Py taps the
     line at the times in `taps`, looks at the viewer from `guess` to `answer`,
     and then is happy.
     """
+    canvas = SmallCanvas(canvas, right, top, zoom)
+    line_y = top + (line_y - top) / zoom
+
     happy = part(t, answer, 1.4)
     hop = 18 * abs(sin(2 * pi * happy)) * (1 - happy)
     breath = 3 * sin(2 * pi * t / 2.4)
@@ -109,7 +60,7 @@ def draw(canvas, right, top, line_y, t, taps, guess, answer):
         (right + 47 + pull * 0.4, line_y - 34),
         (right + 22 + pull * 0.8, line_y - 4),
         (right - 24 + pull, line_y),
-    ])
+    ], GAP)
     last = len(points) - 1
     body = Tube(points, lambda i: 23 - 18 * max(0, 1 - (last - i) * GAP / 220) ** 1.3)
 

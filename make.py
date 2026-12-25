@@ -37,7 +37,7 @@ def main():
         else:
             path = OUT / f"{lesson.name}.mp4"
             found = video.save_video(scene, path)
-    except LessonError as error:
+    except (LessonError, OSError) as error:
         sys.exit(f"{arguments.lesson}: {error}")
 
     print(f"Saved {path} ({scene.end:.1f} seconds)")

@@ -12,10 +12,10 @@ from pygments.token import Comment, Keyword, Name, Number, Operator, String
 import style
 from shorts import py_snake
 from shorts.canvas import (
-    BOTTOM, LEFT, RIGHT, TOP, Canvas, cap_height, fit_size, font, mix, text_width, two_lines,
+    BOTTOM, LEFT, RIGHT, TOP, Canvas, cap_height, fit_size, font, ink_width, mix, text_width, two_lines,
 )
 from shorts.lesson import LessonError
-from shorts.pictures import ListPicture
+from shorts.pictures import picture_for
 from shorts.timing import flash, part, pop, smooth, step_lengths
 
 
@@ -35,30 +35,27 @@ def colour_name(token):
 class Scene:
     def __init__(self, lesson):
         self.lesson = lesson
-        shows = [step.show for step in lesson.steps]
-        self.picture = ListPicture(lesson) if set(shows) & set(ListPicture.SHOWS) else None
+        self.picture = picture_for(lesson)
 
         # When every step starts. Times are whole pictures, 30 in a second.
-        lengths = step_lengths(lesson.steps, [self.busy(step) for step in lesson.steps])
+        lengths = step_lengths(lesson.steps, [self.picture.busy(step) for step in lesson.steps])
         times = [style.INTRO + sum(lengths[:i]) for i in range(len(lengths) + 1)]
         *self.starts, self.end = [round(time * style.FPS) / style.FPS for time in times]
+        shows = [step.show for step in lesson.steps]
         self.guess = self.starts[shows.index("guess")]
         self.answer = self.starts[shows.index("output")]
 
         # When the yellow bar goes to which line.
         self.moves = []
         for step, start in zip(lesson.steps, self.starts):
-            if not self.moves or self.moves[-1][1] != step.line:
-                self.moves.append((start, step.line))
+            for wait, line in self.picture.lines(step):
+                if not self.moves or self.moves[-1][1] != line:
+                    self.moves.append((start + wait, line))
 
         self.find_places()
         self.draw_still_parts()
-
-    def busy(self, step):
-        """How many seconds the animation of a step needs."""
-        if self.picture and step.show in self.picture.SHOWS:
-            return self.picture.busy(step)
-        return 0.6
+        for time in (*self.starts[1:], self.end):  # if a text is too long, we know it now
+            self.draw(time - 1 / style.FPS)
 
     def find_places(self):
         """Where everything goes. A long lesson gets a zoom smaller than 1."""
@@ -66,7 +63,7 @@ class Scene:
         heights = [
             style.QUESTION_HEIGHT,
             2 * style.PADDING + style.LINE_HEIGHT * rows,
-            style.GAP + self.picture.height if self.picture else 0,
+            style.GAP + self.picture.height if self.picture.height else 0,
             style.CAPTION_HEIGHT,
             style.OUTPUT_HEIGHT + style.OUTPUT_LINE * (len(self.lesson.output) - 1),
         ]
@@ -103,6 +100,8 @@ class Scene:
     def write_code(self, canvas, colours):
         code, name = self.lesson.code, style.FONT_CODE
         size = fit_size(code, name, style.CODE_SIZE * self.zoom, RIGHT - LEFT - 2 * style.INSET)
+        while max(ink_width(line, name, size) for line in code) > RIGHT - style.TAIL - LEFT - style.INSET:
+            size -= 1
         row, x = 1, LEFT + style.INSET
         for token, text in PythonLexer(stripnl=False).get_tokens("\n".join(code)):
             for i, piece in enumerate(text.split("\n")):
@@ -119,9 +118,10 @@ class Scene:
         canvas = self.base.copy()
         started = [(s, t - start) for s, start in zip(self.lesson.steps, self.starts) if t >= start]
         line_y = self.draw_running_line(canvas, t)
-        py_snake.draw(canvas, RIGHT, self.code_top, line_y, t, self.starts, self.guess, self.answer)
-        if self.picture:
-            self.picture.draw(canvas, self.code_end + style.GAP * self.zoom, self.zoom, started)
+        py_snake.draw(
+            canvas, RIGHT, self.code_top, self.zoom, line_y, t, self.starts, self.guess, self.answer
+        )
+        self.picture.draw(canvas, self.code_end + style.GAP * self.zoom, self.zoom, started)
         self.draw_caption(canvas, started)
         self.draw_output(canvas, t, started)
         return canvas
@@ -182,10 +182,10 @@ class Scene:
         biggest = style.OUTPUT_SIZE if len(lines) == 1 else style.OUTPUT_LINE * 0.8
         size = fit_size(lines, name, biggest * zoom, RIGHT - style.INSET - left)
         if not shown:
-            self.draw_countdown(canvas, t, left, (top + end) / 2, size)
+            self.draw_countdown(canvas, t, left, first, size)
             return
         size = max(1, round(size * (0.6 + 0.4 * pop(grow))))
-        glow = list(self.picture.glow(started)) if self.picture else []
+        glow = list(self.picture.glow(started))
         for row, line in enumerate(lines):
             x, base = left, first + style.OUTPUT_LINE * zoom * row + cap_height(name, size) / 2
             cuts = sorted({0, len(line), *(i for r, a, b, _ in glow if r == row for i in (a, b))})

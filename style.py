@@ -75,6 +75,9 @@ QUESTION_SIZE = 94
 CODE_SIZE = 50
 VALUE_SIZE = 56      # numbers inside the boxes
 INDEX_SIZE = 38      # numbers under the boxes
+TAG_SIZE = 34        # the name of the loop variable
+KEY_SIZE = 44        # keys of a dictionary
+OLD_SIZE = 40        # a value that was replaced
 CAPTION_SIZE = 54
 OUTPUT_SIZE = 62
 LABEL_SIZE = 34      # "nums" and "Natija"
@@ -87,6 +90,7 @@ LINE_HEIGHT = 76       # one line of code
 CORNER = 28            # how round the big boxes are
 PADDING = 24           # above and below the code
 INSET = 30             # left and right of the text inside a big box
+TAIL = 54              # space for Py's tail at the end of the code lines
 GAP = 32               # between the code and the picture
 CAPTION_HEIGHT = 124   # between the picture and the output
 
@@ -97,6 +101,13 @@ LIST_CORNER = 22
 TAKEN_UP = 14          # how far a taken box moves up
 TAKEN_EDGE = 6         # its yellow edge
 FADE = 0.6             # how dark the boxes get that are not taken
+
+VARIABLE_BOX = 240     # width of the box of a variable
+VARIABLE_GAP = 90      # between a list and the variables
+
+CARD = 330             # widest card of a dictionary: a key with its value
+CARD_GAP = 24
+KEY_HEIGHT = 64        # upper part of the card, with the key
 
 OUTPUT_HEIGHT = 124    # for one line of output
 OUTPUT_LINE = 66       # for each line more

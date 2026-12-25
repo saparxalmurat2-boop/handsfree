@@ -58,4 +58,8 @@ def step_lengths(steps, busy):
     elif total < style.SHORTEST:
         extra = (style.SHORTEST - total) / sum(step.show != "guess" for step in steps)
         wish = [w + (step.show != "guess") * extra for w, step in zip(wish, steps)]
-    return [round(w * style.FPS) / style.FPS for w in wish]
+
+    lengths = [round(w * style.FPS) / style.FPS for w in wish]
+    total = style.INTRO + sum(lengths)
+    lengths[-1] += min(max(total, style.SHORTEST), style.LONGEST) - total
+    return lengths

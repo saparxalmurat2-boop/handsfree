@@ -1,5 +1,6 @@
 """Saves the video, or one picture with 9 moments of it."""
 
+import contextlib
 import subprocess
 import sys
 
@@ -35,13 +36,16 @@ def save_video(scene, path):
             encoder.stdin.write(canvas.image.tobytes())
             if number % 15 == 0 or number == total - 1:
                 print(f"\r{100 * (number + 1) // total}%", end="", file=sys.stderr, flush=True)
-    finally:
-        print(file=sys.stderr)
         encoder.stdin.close()
-        failed = encoder.wait()
-    if failed:
-        raise RuntimeError("ffmpeg could not save the video")
-    unfinished.replace(path)
+        if encoder.wait():
+            raise OSError("ffmpeg could not save the video")
+        unfinished.replace(path)
+    finally:  # when something went wrong, this leaves no half a video
+        print(file=sys.stderr)
+        with contextlib.suppress(OSError):
+            encoder.stdin.close()
+        encoder.wait()
+        unfinished.unlink(missing_ok=True)
     return found
 
 

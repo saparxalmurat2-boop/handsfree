@@ -41,6 +41,12 @@ def text_width(text, name, size):
     return font(name, size).getlength(drawable(text, name))
 
 
+def ink_width(text, name, size):
+    """Like text_width, but without the empty space after the last letter."""
+    box = font(name, size).getmask(drawable(text, name)).getbbox()
+    return box[2] if box else 0
+
+
 def cap_height(name, size):
     """Height of a number or a capital letter, used to centre text."""
     return -font(name, size).getbbox("0", anchor="ls")[1]
@@ -52,7 +58,7 @@ def fit_size(lines, name, biggest, width):
     while max(text_width(line, name, size) for line in lines) > width:
         size -= 1
         if size < style.SMALLEST_SIZE:
-            raise LessonError(f"This text is too long for the picture: {max(lines, key=len)}")
+            raise LessonError(f"This is too long for the picture, make it shorter: {max(lines, key=len)}")
     return size
 
 
