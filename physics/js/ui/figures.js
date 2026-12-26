@@ -13,14 +13,15 @@
   function math(s) {
     let out = '', drop = 0;
     const back = () => { if (drop) { out += `<tspan dy="-${drop}">\u200a</tspan>`; drop = 0; } };
-    s = s.replace(/-/g, '−').replace(/\\vec ?/g, '').replace(/\\sqrt\{(.*)\}/, '√($1)').replace(/\\ ?\\mathrm\{([^}]*)\}/g, (_, u) => '\u00a0' + u).replace(/\\(tau|mu|theta|phi|rho|omega|Delta|mathcal E|[ ,])/g, (_, k) => CMD[k]);
+    s = s.replace(/-/g, '−').replace(/\\vec ?/g, '').replace(/\\sqrt\{(.*)\}/, '√($1)').replace(/\\ ?\\mathrm\{([^}]*)\}/g, (_, u) => '\u00a0\u0002' + u + '\u0003').replace(/\\(tau|mu|theta|phi|rho|omega|Delta|mathcal E|[ ,])/g, (_, k) => CMD[k]);
     for (let i = 0; i < s.length; i++) {
       if (s[i] === '_' || s[i] === '^') {
         const up = s[i] === '^'; let t = s[++i]; if (t === '{') { const j = s.indexOf('}', i); t = s.slice(i + 1, j); i = j; }
         out += `<tspan class="r" dy="${up ? -6 : 4}" font-size="12">${FB.esc(t)}</tspan>`; out += `<tspan dy="${up ? 6 : -4}">\u200a</tspan>`; continue;
       }
+      if (s[i] === '\u0002') { const j = s.indexOf('\u0003', i); out += `<tspan class="r">${FB.esc(s.slice(i + 1, j))}</tspan>`; i = j; continue; }
       if (s[i] === 'ℰ') { out += '<tspan class="cal">E</tspan>'; continue; }
-      const m = s.slice(i).match(/^[^ℰA-Za-zα-ωΑ-Ω_^]+/); if (m) { out += `<tspan class="r">${FB.esc(m[0])}</tspan>`; i += m[0].length - 1; } else out += FB.esc(s[i]);
+      const m = s.slice(i).match(/^[^\u0002ℰA-Za-zα-ωΑ-Ω_^]+/); if (m) { out += `<tspan class="r">${FB.esc(m[0])}</tspan>`; i += m[0].length - 1; } else out += FB.esc(s[i]);
     }
     back(); return out;
   }

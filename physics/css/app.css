@@ -494,3 +494,6 @@ select.scrub { cursor: pointer; min-height: 34px; }
 .sketch canvas { position: relative; height: 100%; }
 .sketch .axl { position: absolute; color: #222; font-size: 14px; line-height: 1.2; transform: translateX(-4px); pointer-events: none; }
 .sketch .axl:first-of-type { transform: translateX(-100%); }
+.words { max-width: 860px; }
+.words th, .words td { width: 50%; }
+.search { flex: 1 1 280px; }
