@@ -1,0 +1,27 @@
+# Day 14 of PLAN.md
+question: "Bu kod nima chiqaradi?"
+
+code: |
+  laugh = "ha"
+  print(laugh * 3)
+
+steps:
+  - line: 1
+    show: variable laugh
+    caption: "Matn: \"ha\""
+    say: "Bizda ha degan matn bor."
+
+  - line: 2
+    show: guess
+    caption: "Sizningcha, nima chiqadi?"
+    say: "Sizningcha, nima chiqadi?"
+
+  - line: 2
+    show: output
+    caption: "Toʻgʻri topdingizmi?"
+    say: "Javob: ha ha ha."
+
+  - line: 2
+    show: variable laugh * 3
+    caption: "Matn 3 marta takrorlandi"
+    say: "Matnni uchga koʻpaytirsak, u uch marta takrorlanadi."

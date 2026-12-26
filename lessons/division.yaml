@@ -1,0 +1,26 @@
+# Day 9 of PLAN.md
+question: "Bu kod nima chiqaradi?"
+
+code: |
+  print(10 / 2)
+
+steps:
+  - line: 1
+    show: guess
+    caption: "Sizningcha, nima chiqadi?"
+    say: "Sizningcha, nima chiqadi?"
+
+  - line: 1
+    show: output
+    caption: "Toʻgʻri topdingizmi?"
+    say: "Javob: besh nuqta nol."
+
+  - line: 1
+    show: variable 10 / 2
+    caption: "/ har doim nuqtali son beradi"
+    say: "Bu boʻlish har doim nuqtali son beradi."
+
+  - line: 1
+    show: variable 10 // 2
+    caption: "Butun son uchun // yozing"
+    say: "Butun son uchun ikkita chiziq yozing."

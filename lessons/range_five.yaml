@@ -1,0 +1,21 @@
+# Day 21 of PLAN.md
+question: "Bu kod nima chiqaradi?"
+
+code: |
+  print(list(range(5)))
+
+steps:
+  - line: 1
+    show: guess
+    caption: "Sizningcha, nima chiqadi?"
+    say: "Sizningcha, nima chiqadi?"
+
+  - line: 1
+    show: output
+    caption: "Toʻgʻri topdingizmi?"
+    say: "Javob: noldan toʻrtgacha."
+
+  - line: 1
+    show: list range(5)
+    caption: "5 ta son, lekin 5 ning oʻzi yoʻq"
+    say: "Beshta son bor, lekin beshning oʻzi yoʻq."

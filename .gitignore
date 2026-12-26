@@ -5,3 +5,5 @@ local.properties
 *.apk
 *.zip
 .kotlin/
+__pycache__/
+out/

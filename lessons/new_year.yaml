@@ -1,0 +1,33 @@
+# Day 7 of PLAN.md
+question: "Bu kod nima chiqaradi?"
+
+code: |
+  year = 2026
+  year += 1
+  print("Yangi yil:", year)
+
+steps:
+  - line: 1
+    show: variable year
+    caption: "Eski yil: 2026"
+    say: "Eski yil: ikki ming yigirma olti."
+
+  - line: 3
+    show: guess
+    caption: "Sizningcha, nima chiqadi?"
+    say: "Sizningcha, nima chiqadi?"
+
+  - line: 3
+    show: output
+    caption: "Toʻgʻri topdingizmi?"
+    say: "Javob: ikki ming yigirma yetti."
+
+  - line: 2
+    show: variable year
+    caption: "+= eski qiymatga 1 qoʻshadi"
+    say: "Ikkinchi qator unga bir qoʻshadi."
+
+  - line: 3
+    show: variable year
+    caption: "Yangi yilingiz bilan!"
+    say: "Yangi yilingiz bilan!"

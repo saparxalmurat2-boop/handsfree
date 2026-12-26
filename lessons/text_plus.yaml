@@ -1,0 +1,37 @@
+# Day 13 of PLAN.md
+question: "Bu kod nima chiqaradi?"
+
+code: |
+  a = "5"
+  b = "5"
+  print(a + b)
+
+steps:
+  - line: 1
+    show: variable a
+    caption: "a = \"5\""
+
+  - line: 2
+    show: variable b
+    caption: "b = \"5\""
+    say: "Ikkalasi ham besh."
+
+  - line: 3
+    show: guess
+    caption: "Sizningcha, nima chiqadi?"
+    say: "Sizningcha, nima chiqadi?"
+
+  - line: 3
+    show: output
+    caption: "Toʻgʻri topdingizmi?"
+    say: "Javob: ellik besh."
+
+  - line: 3
+    show: variable a + b
+    caption: "Matnlar yonma-yon ulanadi"
+    say: "Bular matn, shuning uchun yonma-yon ulanadi."
+
+  - line: 3
+    show: variable int(a)
+    caption: "Son kerak boʻlsa, int yozing"
+    say: "Son kerak boʻlsa, int ishlating."

@@ -1,0 +1,41 @@
+# The question on top of the video.
+question: "Bu kod nima chiqaradi?"
+
+# The Python code. It really runs, and the video shows its real output.
+code: |
+  total = 0
+  for n in [5, 10, 20]:
+      total = total + n
+  print(total)
+
+# The steps, from first to last. Each step says:
+#   line     which line of the code is running
+#   show     what to draw under the code
+#   caption  a short text in Uzbek
+#   say      what the voice says, with numbers as words
+steps:
+  - line: 1
+    show: variable total
+    caption: "total 0 dan boshlanadi"
+    say: "total noldan boshlanadi."
+
+  - line: 2
+    show: list [5, 10, 20]
+    caption: "Roʻyxatda 3 ta son bor"
+    say: "Roʻyxatda uchta son bor."
+
+  - line: 4
+    show: guess
+    caption: "Sizningcha, nima chiqadi?"
+    say: "Sizningcha, nima chiqadi?"
+
+  - line: 4
+    show: output
+    caption: "Toʻgʻri topdingizmi?"
+    say: "Javob: oʻttiz besh."
+
+  # The loop runs line by line. The boxes change by themselves.
+  - line: 2
+    show: loop
+    caption: "n har safar totalga qoʻshiladi"
+    say: "Sikl har safar bitta sonni oladi va uni totalga qoʻshadi."

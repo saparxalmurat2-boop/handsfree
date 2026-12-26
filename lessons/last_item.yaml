@@ -1,0 +1,27 @@
+# Day 5 of PLAN.md
+question: "Bu kod nima chiqaradi?"
+
+code: |
+  nums = [10, 20, 30, 40]
+  print(nums[-1])
+
+steps:
+  - line: 1
+    show: list nums
+    caption: "Roʻyxatda 4 ta son bor"
+    say: "Roʻyxatda toʻrtta son bor."
+
+  - line: 2
+    show: guess
+    caption: "Sizningcha, nima chiqadi?"
+    say: "Sizningcha, nima chiqadi?"
+
+  - line: 2
+    show: output
+    caption: "Toʻgʻri topdingizmi?"
+    say: "Javob: qirq."
+
+  - line: 2
+    show: slice nums[-1]
+    caption: "-1 — oxirgi element"
+    say: "Minus bir oxirgi elementni beradi."
