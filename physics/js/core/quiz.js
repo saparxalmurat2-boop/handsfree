@@ -1,0 +1,152 @@
+/* Questions: turning a definition from the bank into something to answer, and
+   judging the answer.
+
+   Three kinds of definition:
+     generated   {gen(r, g) -> {stem, ans, unit, wrong, steps, ...}}  new numbers every time
+     symbolic    {vars, ans: 'g*sin(theta)', wrong: [[expr, why]], ...}
+     conceptual  {ok, no: [[choice, why], ...], why}
+   `wrong` lists the values that common mistakes produce, each with the reason,
+   so a wrong number can be answered with "you used sine where it needs cosine"
+   and not just "incorrect". */
+(function (root) {
+  'use strict';
+  const FB = root.FB;
+  FB.bank = [];
+  FB.bankById = {};
+
+  /** Register a list of questions. Default difficulty is 2 on a 1 to 5 scale. */
+  FB.addQuestions = function (list) {
+    for (const q of list) {
+      if (FB.bankById[q.id]) throw new Error('duplicate question id ' + q.id);
+      q.kind = q.gen ? 'num' : q.vars ? 'expr' : 'mcq';
+      q.d = q.d || 2;
+      FB.bank.push(q);
+      FB.bankById[q.id] = q;
+    }
+  };
+
+  const TOL = 0.02;
+  const near = (x, y, tol) => Math.abs(x - y) <= tol * Math.abs(y) || (y === 0 && Math.abs(x) < 1e-9);
+  const twoFigs = (x, y) => y !== 0 && +x.toPrecision(3) === +y.toPrecision(2);
+
+  /**
+   * Build an instance. mode 'type' asks for a typed answer where the question
+   * allows it; 'choice' turns every question into four options, as on the exam.
+   */
+  function make(id, seed, mode = 'type') {
+    const q = FB.bankById[id];
+    if (!q) return null;
+    const inst = { id, seed, q, topics: q.topics, d: q.d, skill: q.skill, kind: q.kind };
+    if (q.kind === 'num') {
+      Object.assign(inst, q.gen(FB.rng(seed), 9.8));
+      const alt = q.gen(FB.rng(seed), 10).ans;
+      if (!near(alt, inst.ans, 1e-9)) inst.alt = alt; // the exam takes g = 10 as well as 9.8
+      if (mode === 'choice') toChoices(inst);
+    } else if (q.kind === 'expr') {
+      Object.assign(inst, {
+        stem: q.stem, fig: q.fig, vars: q.vars, ans: q.ans, lhs: q.lhs, wrong: q.wrong || [],
+        steps: q.steps, names: q.names, ranges: q.ranges || {},
+      });
+      if (mode === 'choice') toChoices(inst);
+    } else {
+      Object.assign(inst, { stem: q.stem, fig: q.fig, why: q.why, steps: q.steps });
+      const all = [{ text: q.ok, ok: true }, ...q.no.map(([text, why]) => ({ text, why }))];
+      inst.choices = q.keep ? q.keep.map(i => all[i]) : FB.rng(seed ^ 0x5bd1).shuffle(all);
+    }
+    return inst;
+  }
+
+  function toChoices(inst) {
+    const r = FB.rng(inst.seed ^ 0x9e37);
+    if (inst.q.kind === 'num') {
+      const n = inst.sf || 3;
+      const show = x => `$${FB.texNum(x, n)}${FB.texUnit(inst.unit)}$`;
+      const taken = [inst.ans];
+      const opts = [];
+      const add = (x, why) => {
+        if (opts.length >= 3 || !isFinite(x) || taken.some(t => near(x, t, 0.05) || show(x) === show(t))) return;
+        taken.push(x);
+        opts.push({ text: show(x), why, val: x });
+      };
+      for (const [x, why] of r.shuffle(inst.wrong || [])) add(x, why);
+      for (const f of r.shuffle([2, 0.5, 1.5, Math.SQRT2, 0.71, 3])) add(inst.ans * f, '');
+      inst.choices = [{ text: show(inst.ans), ok: true, val: inst.ans }, ...opts].sort((a, b) => a.val - b.val);
+    } else {
+      const tex = e => `$${FB.expr.toTex(FB.expr.parse(e, inst.vars), inst.names)}$`;
+      const opts = r.shuffle(inst.wrong).slice(0, 3).map(([e, why]) => ({ text: tex(e), why }));
+      inst.choices = r.shuffle([{ text: tex(inst.ans), ok: true }, ...opts]);
+    }
+    inst.kind = 'mcq';
+  }
+
+  /** The answer, formatted. */
+  function answerTex(inst) {
+    if (inst.choices) return inst.choices.find(c => c.ok).text;
+    if (inst.kind === 'num') return `$${FB.texNum(inst.ans, inst.sf || 3)}${FB.texUnit(inst.unit)}$`;
+    return `$${inst.lhs ? inst.lhs + ' = ' : ''}${FB.expr.toTex(FB.expr.parse(inst.ans, inst.vars), inst.names)}$`;
+  }
+
+  const FACTORS = [
+    [2, 'twice'], [0.5, 'half'], [4, 'four times'], [0.25, 'a quarter of'], [Math.PI, 'π times'], [1 / Math.PI, '1/π of'],
+    [2 * Math.PI, '2π times'], [1 / (2 * Math.PI), '1/2π of'], [Math.SQRT2, '√2 times'], [Math.SQRT1_2, '1/√2 of'],
+    [3, 'three times'], [1 / 3, 'a third of'],
+  ];
+
+  function judgeNumber(inst, text, deg) {
+    let x;
+    try { x = FB.expr.evaluate(FB.expr.parse(text, []), {}, deg); } catch (e) { return { error: e.message }; }
+    if (!isFinite(x)) return { error: 'That doesn’t come out to a number.' };
+    const targets = inst.alt === undefined ? [inst.ans] : [inst.ans, inst.alt];
+    if (targets.some(t => near(x, t, TOL) || twoFigs(x, t))) return { ok: true, value: x };
+    const hit = (inst.wrong || []).find(([w]) => near(x, w, 0.015));
+    if (hit && hit[1]) return { ok: false, value: x, why: hit[1], known: true };
+    if (targets.some(t => near(-x, t, TOL))) {
+      return { ok: false, value: x, known: true, why: 'The size is right but the sign is wrong. Go back to which direction you called positive.' };
+    }
+    for (const t of targets) {
+      const e = Math.log10(Math.abs(x / t));
+      if (Math.abs(e - Math.round(e)) < 0.008 && Math.round(e) !== 0) {
+        return { ok: false, value: x, known: true, why: `The digits are right but you're off by a factor of $10^{${Math.round(e)}}$. Check the unit prefixes and powers of ten.` };
+      }
+    }
+    for (const [f, name] of FACTORS) {
+      if (targets.some(t => near(x, t * f, 0.012))) {
+        return { ok: false, value: x, known: true, why: `That's ${name} the right value, so the method is probably close. Look for a dropped or extra constant.` };
+      }
+    }
+    return { ok: false, value: x };
+  }
+
+  function judgeExpr(inst, text) {
+    let got;
+    try { got = FB.expr.parse(text, inst.vars); } catch (e) { return { error: e.message }; }
+    const want = FB.expr.parse(inst.ans, inst.vars);
+    const { equivalent, constantRatio, depends } = FB.expr;
+    if (equivalent(got, want, inst.vars, inst.ranges)) return { ok: true };
+    const hit = (inst.wrong || []).find(([w]) => equivalent(got, FB.expr.parse(w, inst.vars), inst.vars, inst.ranges));
+    if (hit) return { ok: false, why: hit[1], known: true };
+    const q = constantRatio(got, want, inst.vars, inst.ranges);
+    if (q !== null) {
+      if (Math.abs(q + 1) < 1e-6) return { ok: false, why: 'Right form, wrong sign.', known: true };
+      const f = FACTORS.find(([v]) => Math.abs(v - q) < 1e-5 * v);
+      return { ok: false, known: true, why: `Every variable is in the right place. You're off by a constant: yours is ${f ? f[1] : FB.txtNum(q, 3) + ' times'} the right expression.` };
+    }
+    const a = depends(got, inst.vars), b = depends(want, inst.vars);
+    const missing = b.filter(v => !a.includes(v)), extra = a.filter(v => !b.includes(v));
+    const nm = v => `$${FB.expr.nameTex(v, inst.names)}$`;
+    if (missing.length) return { ok: false, why: `The answer has to depend on ${missing.map(nm).join(' and ')}, and yours doesn't.` };
+    if (extra.length) return { ok: false, why: `${extra.map(nm).join(' and ')} should cancel out. Look for where it divides away.` };
+    return { ok: false };
+  }
+
+  /** resp: a choice index for 'mcq', otherwise the typed text. */
+  function judge(inst, resp, opts = {}) {
+    if (inst.kind === 'mcq') {
+      const c = inst.choices[resp];
+      return c.ok ? { ok: true } : { ok: false, why: c.why, known: !!c.why };
+    }
+    return inst.kind === 'num' ? judgeNumber(inst, resp, opts.deg !== false) : judgeExpr(inst, resp);
+  }
+
+  FB.quiz = { make, judge, answerTex };
+})(typeof globalThis !== 'undefined' ? globalThis : this);

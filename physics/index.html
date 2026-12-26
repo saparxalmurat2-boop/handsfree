@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Freebody AP Physics</title>
+<meta name="claude:search" content="A study app for all four AP Physics exams: Physics 1, Physics 2, C: Mechanics, and C: Electricity and Magnetism. It has lessons for every unit, simulation labs, practice questions that explain which mistake gave a wrong answer, a free-body diagram trainer, free-response questions with rubrics, timed exams, and an equation library.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2363c3ff'/%3E%3Cg stroke='%23121316' stroke-width='3' stroke-linecap='round' fill='none'%3E%3Cpath d='M16 15v12m-3.5-3.5L16 27l3.5-3.5M16 15 10.5 5.5M16 15l8-4.6'/%3E%3C/g%3E%3Ccircle cx='16' cy='15' r='4' fill='%23121316'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+</head>
+<body data-c="cm">
+<a class="sr" href="#main">Skip to the page</a>
+<header class="top">
+  <a class="brand" href="#today" aria-label="Freebody, today’s page">
+    <!-- A block at rest on a 30 degree incline: weight straight down, normal force and friction to scale. -->
+    <svg viewBox="0 0 34 34" aria-hidden="true" fill="currentColor">
+      <circle cx="16" cy="15.5" r="4.6"/>
+      <path d="M14.4 15h3.2v10H22l-6 8.5L10 25h4.4z"/>
+      <path d="m17.5 14.6-2.9 1.7-4.2-7.3-3.5 2L7 .9l8.8 5-3.5 2z" />
+      <path d="m16.8 17-1.5-2.7 5.4-3.1-1.8-3.1 8.7.7-3.7 7.8-1.8-3.1z"/>
+    </svg>Freebody</a>
+  <nav class="nav" aria-label="Main">
+    <a href="#today"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11 12 4l8 7v9h-5.5v-6h-5v6H4z"/></svg>Today</a>
+    <a href="#learn"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 6.5C10 5 7 4.5 3.5 4.8v13.4c3.5-.3 6.5.2 8.5 1.7 2-1.5 5-2 8.5-1.7V4.8C17 4.5 14 5 12 6.5zm0 0v13.4"/></svg>Learn</a>
+    <a href="#labs"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16M12 4 6.5 15"/><circle cx="5.5" cy="17.5" r="2.7"/><path d="M12 19.7v.01M17.5 17.5v.01M14.9 19.1v.01" stroke-width="3"/></svg>Labs</a>
+    <a href="#practice"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="m4 20 1.2-4.7L16.5 4 20 7.5 8.7 18.8zM14 6.5l3.5 3.5"/></svg>Practice</a>
+    <a href="#equations"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 9.5h14M5 14.5h14"/></svg>Equations</a>
+  </nav>
+  <label class="pick"><span class="sr">Course</span>
+    <select id="course">
+      <option value="p1">Physics 1</option>
+      <option value="p2">Physics 2</option>
+      <option value="cm" selected>C: Mechanics</option>
+      <option value="em">C: E&amp;M</option>
+    </select>
+  </label>
+</header>
+<main id="main" tabindex="-1">
+  <div class="band"><div class="wrap stack"><h1>Freebody</h1><p class="read">Lessons, labs, and exam practice for AP Physics 1, Physics 2, C: Mechanics, and C: Electricity and Magnetism.</p></div></div>
+</main>
+<script src="vendor/katex/katex.min.js" defer></script>
+<script src="js/core/util.js" defer></script>
+<script src="js/core/text.js" defer></script>
+<script src="js/core/expr.js" defer></script>
+<script src="js/core/store.js" defer></script>
+<script src="js/content/courses.js" defer></script>
+<script src="js/core/learner.js" defer></script>
+<script src="js/core/quiz.js" defer></script>
+<script src="js/ui/plate.js" defer></script>
+<script src="js/ui/covers.js" defer></script>
+<script src="js/ui/graph.js" defer></script>
+<script src="js/labs/engine.js" defer></script>
+<script src="js/labs/parts.js" defer></script>
+<script src="js/labs/motion.js" defer></script>
+<script src="js/labs/energy.js" defer></script>
+<script src="js/labs/rotation.js" defer></script>
+<script src="js/labs/fluids.js" defer></script>
+<script src="js/labs/electric.js" defer></script>
+<script src="js/labs/circuits.js" defer></script>
+<script src="js/labs/magnetic.js" defer></script>
+<script src="js/labs/thermal.js" defer></script>
+<script src="js/labs/light.js" defer></script>
+<script src="js/labs/waves.js" defer></script>
+<script src="js/labs/modern.js" defer></script>
+<script src="js/views/today.js" defer></script>
+<script src="js/views/labs.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>
