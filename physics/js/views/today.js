@@ -65,11 +65,11 @@
     const next = FB.nextSection(id);
     if (next) add(`#learn-${id}-${next.unit.n}`, next.sec.title, T(`Unit ${next.unit.n}, section ${next.at} of ${next.of}.`, `${next.unit.n}-bo'lim, ${next.of} qismdan ${next.at}-si.`));
     const weak = c.units.map(u => ({ u, gap: FB.unitWeight(id, u) * (1 - FB.learn.unitMastery(u)) })).sort((a, b) => b.gap - a.gap)[0].u;
-    add(`#quiz-${id}-${weak.n}`, T(`Practice ${weak.title.toLowerCase()}`, `Mashq: ${weak.title.toLowerCase()}`), T(`${weak.w[0]}–${weak.w[1]}% of the exam. This is where the most points are still open.`, `Imtihonning ${weak.w[0]}–${weak.w[1]} foizi. Eng ko'p ball hali shu yerda turibdi.`));
+    add(`#quiz-${id}-${weak.n}`, T(`Practice ${FB.lower(weak.title)}`, `Mashq: ${FB.lower(weak.title)}`), T(`${weak.w[0]}–${weak.w[1]}% of the exam. This is where the most points are still open.`, `Imtihonning ${weak.w[0]}–${weak.w[1]} foizi. Eng ko'p ball hali shu yerda turibdi.`));
     const lab = FB.labList && FB.labList(id).find(l => l.missions && !l.missions.every(m => ((FB.store.s.labs[l.id] || {}).m || {})[m.id]));
-    if (lab) add('#lab-' + lab.id, T(`Lab: ${lab.title.toLowerCase()}`, `Tajriba: ${lab.title.toLowerCase()}`), lab.blurb);
+    if (lab) add('#lab-' + lab.id, T(`Lab: ${FB.lower(lab.title)}`, `Tajriba: ${FB.lower(lab.title)}`), lab.blurb);
     const frq = FB.frqList && FB.frqList(id).find(q => !FB.store.s.frq[q.id]);
-    if (frq) add('#' + frq.id, T(`Free response: ${frq.title.toLowerCase()}`, `Yozma topshiriq: ${frq.title.toLowerCase()}`), T(`${FB.examFormat.types[frq.type].name}, ${frq.pts} points, about ${FB.examFormat.types[frq.type].min[1]} minutes.`, `${FB.examFormat.types[frq.type].name}, ${frq.pts} ball, taxminan ${FB.examFormat.types[frq.type].min[1]} daqiqa.`));
+    if (frq) add('#' + frq.id, T(`Free response: ${FB.lower(frq.title)}`, `Yozma topshiriq: ${FB.lower(frq.title)}`), T(`${FB.examFormat.types[frq.type].name}, ${frq.pts} points, about ${FB.examFormat.types[frq.type].min[1]} minutes.`, `${FB.examFormat.types[frq.type].name}, ${frq.pts} ball, taxminan ${FB.examFormat.types[frq.type].min[1]} daqiqa.`));
     return h('div.todo', items);
   }
 

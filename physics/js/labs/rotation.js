@@ -155,7 +155,7 @@
   const MU = 398600, RE = 6371; // km^3/s^2, km
   const SPEED = 1500; // simulated seconds per second
   FB.addLab({
-    id: 'orbit', title: 'Orbits', topics: ['m6.6', 'm2.6', 'm2.C'],
+    id: 'orbit', title: 'Orbits', topics: ['m6.6', 'm2.6', 'm2.C'], tu: 'h', tk: SPEED / 3600,
     blurb: 'Drag the velocity arrow to throw a satellite around the Earth. Circles, ellipses, crashes, and escapes.',
     go: 'Launch', ratio: 1.75, ratioPhone: 1, dt: 1 / 480,
     controls: [
@@ -186,7 +186,8 @@
       pl.path(run.upTo().filter((_, i) => i % 3 === 0).map(h => [pl.X(h.s.x), pl.Y(h.s.y)]), '#5c6067', 1);
       const X = pl.X(s.x), Y = pl.Y(s.y), r = Math.hypot(s.x, s.y), kv = pl.w < 520 ? 11 : 17;
       if (run.show.F) { const f = FB.clamp(MU / (r * r) * 1000 * 22, 14, 130); pl.arrow(X, Y, -s.x / r * f, -s.y / r * f, C.F, 'F_g'); }
-      if (run.show.v) pl.arrow(X, Y, s.vx * kv, s.vy * kv, C.v, 'v', { w: 4 });
+      const grip = run.time === 0 && !run.thumb;
+      if (run.show.v) { pl.arrow(X, Y, s.vx * kv, s.vy * kv, C.v, 'v', { w: 4, gap: grip ? 24 : 14 }); }
       pl.ball(X, Y, 8);
       if (run.time === 0 && !run.thumb) pl.disc(X + s.vx * kv, Y - s.vy * kv, 11, { fill: null, stroke: C.ink, w: 2 });
       if (!run.thumb) { note(pl, s.crash ? 'Hit the ground' : s.gone ? 'Escaped: it never comes back' : s.out ? 'Out of the picture, but its energy is negative, so it will be back' : `Flash every ${FB.fixed(SPEED / 3 / 60, 0)} minutes`); }

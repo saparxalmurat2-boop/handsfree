@@ -35,7 +35,7 @@
       pl.world(-62, 62, -22, 22, { pad: [8, 0, 8, 0] });
       const { si, M } = image(p), f = Fo(p), m = mir(p), hi = M * p.ho, ix = m ? -si : si, X = x => pl.X(x), Y = y => pl.Y(y), HH = 18;
       pl.line(0, Y(0), pl.w, Y(0), C.faint, 1.5);
-      for (const [x, n] of m ? [[-f, 'F'], [-2 * f, 'C']] : [[f, 'F'], [-f, 'F'], [2 * f, '2F'], [-2 * f, '2F']]) if (Math.abs(x) < 62) { pl.disc(X(x), Y(0), n === 'F' ? 6 : 4, { fill: n === 'F' ? C.x : C.dim }); pl.text(n, X(x), Y(0) + 20, { align: 'center', color: n === 'F' ? C.ink : C.dim, weight: 650 }); }
+      for (const [x, n] of m ? [[-f, 'F'], [-2 * f, 'C']] : [[f, 'F'], [-f, 'F'], [2 * f, '2F'], [-2 * f, '2F']]) if (Math.abs(x) < 62) { pl.disc(X(x), Y(0), n === 'F' ? 6 : 4, { fill: n === 'F' ? C.x : C.dim }); if (n === 'F' || Math.abs(X(x) - X(ix)) > 34) pl.text(n, X(x), Y(0) + 20, { align: 'center', color: n === 'F' ? C.ink : C.dim, weight: 650 }); }
       // the lens or mirror itself
       const c = pl.c, x0 = X(0); c.beginPath();
       if (!m) { const b = pl.S(p.kind === 'cl' ? 2.8 * Math.sqrt(12 / p.f) : 0.9), e = pl.S(p.kind === 'cl' ? 0.2 : 0.9 + 1.7 * Math.sqrt(12 / p.f)); c.moveTo(x0 - e, Y(HH)); c.lineTo(x0 + e, Y(HH)); c.quadraticCurveTo(x0 + 2 * b - e, Y(0), x0 + e, Y(-HH)); c.lineTo(x0 - e, Y(-HH)); c.quadraticCurveTo(x0 - 2 * b + e, Y(0), x0 - e, Y(HH)); c.fillStyle = 'rgba(150,190,240,.28)'; c.fill(); c.strokeStyle = '#a9c3e8'; c.lineWidth = 2; c.stroke(); }

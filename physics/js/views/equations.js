@@ -16,7 +16,7 @@
         d.addEventListener('toggle', () => d.classList.toggle('hide', hide && !d.open)); return d;
       };
       const draw = () => {
-        const rows = all.filter((e, i) => (only === 'all' || (only === 'sheet') === e.sheet) && (!q || norm(e.name + ' ' + FB.topicTitle(e.k) + ' ' + e.tex + ' ' + (en ? en[i] : '')).includes(q))), units = [...new Set(rows.map(e => e.unit))];
+        const rows = all.filter((e, i) => (only === 'all' || (only === 'sheet') === e.sheet) && (!q || norm(e.name + ' ' + FB.topicTitle(e.k) + ' ' + e.unit.title + ' ' + e.tex + ' ' + (en ? en[i] : '')).includes(q))), units = [...new Set(rows.map(e => e.unit))];
         host.replaceChildren(...(rows.length ? units.map(u => h('section.stack', h('h2', `${u.n}. ${u.title}`), h('div.eqs', rows.filter(e => e.unit === u).map(card)))) : [h('p', T('Nothing matches that.', "Hech narsa topilmadi."))]));
       };
       const off = all.filter(e => !e.sheet).length;

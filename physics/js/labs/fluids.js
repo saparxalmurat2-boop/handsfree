@@ -46,7 +46,7 @@
         pl.spring(wall, y - S / 2, x - S / 2, y - S / 2, { amp: Math.min(16, S * 0.24), n: 13, color: '#c9cbcf', w: 2.5 });
         pl.box(x, y - S / 2 - 1, S, S, 0, {}); pl.text(FB.dec(p.ms), x, y - S / 2, { color: '#121316', align: 'center', weight: 700, size: 15 });
         const F = -p.k * s.q, wn = 2 * Math.PI / o.T;
-        if (run.show.F) pl.arrow(x + Math.sign(F) * S / 2, y - S / 2, F * 90 / Math.max(6, p.k * p.A), 0, C.F, Math.abs(F) > 0.12 * p.k * p.A ? 'F_s' : '', { w: 4 });
+        if (run.show.F) pl.arrow(x + Math.sign(F) * S / 2, y - S * 0.9, F * 90 / Math.max(6, p.k * p.A), 0, C.F, Math.abs(F) > 0.12 * p.k * p.A ? 'F_s' : '', { w: 4 });
         if (run.show.v) pl.arrow(x, y - S - 18, s.w * 90 / (wn * p.A), 0, C.v, Math.abs(s.w) > 0.12 * wn * p.A ? 'v' : '', { w: 4 });
         if (run.show.ref) { const R = p.A * k, cy = Math.max(R * 0.32 + 10, y - S - 40 - Math.min(R, pl.h * 0.3)), r = Math.min(R, cy - 8), a = 2 * Math.PI * run.time / o.T; const c = pl.c; c.beginPath(); c.ellipse(cx, cy, R, r, 0, 0, 7); c.strokeStyle = C.dim; c.lineWidth = 1.5; c.stroke(); const X = cx + R * Math.cos(a), Y = cy - r * Math.sin(a); pl.line(cx, cy, X, Y, C.dim, 1.5); pl.line(X, Y, x, y - S, C.faint, 1, [4, 4]); pl.disc(X, Y, 6, { fill: C.x }); }
         return;
@@ -80,8 +80,8 @@
     ],
     graphs: [
       { label: 'Position (m, or rad)', h: 132, series: [{ label: 'x', color: 'qx', f: s => s.q }] },
-      { label: 'Velocity (per second)', h: 132, series: [{ label: 'v', color: 'qv', f: s => s.w }] },
-      { label: 'Acceleration (per second²)', h: 132, series: [{ label: 'a', color: 'qa', f: (s, p) => osc(p).acc(s.q) }] },
+      { label: 'Velocity (m/s, or rad/s)', h: 132, series: [{ label: 'v', color: 'qv', f: s => s.w }] },
+      { label: 'Acceleration (m/s², or rad/s²)', h: 132, series: [{ label: 'a', color: 'qa', f: (s, p) => osc(p).acc(s.q) }] },
       { label: 'Energy', unit: 'J', h: 132, series: [{ label: 'kinetic', color: 'qv', f: (s, p) => osc(p).K(s.w) }, { label: 'potential', color: 'qx', f: (s, p) => osc(p).U(s.q) }] },
     ],
     thumb: { p: { kind: 'pendulum', deg: 38, L: 1.6 }, t: 1.62, show: { F: false } },

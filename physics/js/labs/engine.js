@@ -213,7 +213,7 @@
 
     const paint = () => {
       plate.paint(); graphs.forEach(g => g.paint()); updateReads(); words.forEach(f => f());
-      if (timeEl) timeEl.textContent = 't = ' + run.time.toFixed(2) + ' ' + (def.tu || 's');
+      if (timeEl) timeEl.textContent = 't = ' + (run.time * (def.tk || 1)).toFixed(2) + ' ' + (def.tu || 's');
       checkMissions();
     };
 

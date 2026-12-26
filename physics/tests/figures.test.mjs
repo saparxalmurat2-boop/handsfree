@@ -1,9 +1,9 @@
-// No drawing shows raw math markup, undefined or NaN.
+// No drawing shows raw math markup, undefined, NaN or a colour that doesn't exist.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { load, pageScripts } from './load.mjs';
 const FB = load(pageScripts().filter(f => !/katex\.|views|app\.js/.test(f)));
-const bad = svg => { const words = svg.replace(/<[^>]*>/g, '\u0001'); return /[\\$]/.test(words) || /undefined|NaN/.test(svg); };
+const bad = svg => { const words = svg.replace(/<[^>]*>/g, '\u0001'); return /[\\$]/.test(words) || /undefined|NaN/.test(svg) || /var\(--q(?![xvafp]\))/.test(svg); };
 test('figures are clean in both languages', () => {
   const out = [], look = (id, svg) => { if (svg && bad(svg)) out.push(id + ': ' + svg.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').slice(0, 160)); };
   for (const lang of ['en', 'uz']) FB.withLang(lang, () => {

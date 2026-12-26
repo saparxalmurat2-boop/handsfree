@@ -51,10 +51,10 @@
       const X = pl.X(s.x), Y = pl.Y(s.y), k = aimScale(pl);
       pl.ball(X, Y, r);
       if (run.show.c && run.show.v) {
-        pl.arrow(X, Y, s.vx * k, 0, C.v, Math.abs(s.vx * k) > 26 ? 'v_x' : '', { w: 2, size: 15, side: 0.9 * lift });
+        pl.arrow(X, Y, s.vx * k, 0, C.v, Math.abs(s.vx * k) > 26 ? 'v_x' : '', { w: 2, size: 15, side: s.y < 3 && lift > 0 ? 0 : 0.9 * lift }); // on the ground, clear of the scale
         pl.arrow(X, Y, 0, s.vy * k, C.v, Math.abs(s.vy * k) > 26 ? 'v_y' : '', { w: 2, size: 15, side: -0.9 * lift });
       }
-      if (run.show.v) pl.arrow(X, Y, s.vx * k, s.vy * k, C.v, 'v', { w: 4, side: -0.35 * lift });
+      if (run.show.v) pl.arrow(X, Y, s.vx * k, s.vy * k, C.v, 'v', { w: 4, side: -0.35 * lift, gap: run.time === 0 && !run.thumb ? 24 : 14 });
       if (run.show.a) pl.arrow(X, Y, 0, -p.g * 5.5, C.a, 'a', { w: 3, side: 0 });
       if (run.time === 0 && !run.thumb) pl.disc(X + s.vx * k, Y - s.vy * k, 11, { fill: null, stroke: C.ink, w: 2 });
       if (!run.thumb) note(pl, `Flash every ${gapOf(T)} s`, { right: true });

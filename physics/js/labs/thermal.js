@@ -60,7 +60,7 @@
     graphs: [
       { label: 'Pressure against volume', h: 320, draw(g, s, p) {
         g.axes([0, VMAX], [0, PMAX], { yl: 'Pressure (kPa)', xl: 'volume (L)' });
-        for (const T of [150, 300, 600, 1200]) { g.curve(v => NMOL * Rg * T / v, 'rule', { from: 0.6, w: 1.5 }); const v = Math.sqrt(NMOL * Rg * T / 24); if (v < 9.4) g.lab(T + ' K', g.X(Math.min(9.1, v + 0.3)), g.Y(NMOL * Rg * T / Math.min(9.1, v + 0.3)) - 9, { color: FB.ink('ink2') }); }
+        for (const T of [150, 300, 600, 1200]) { g.curve(v => NMOL * Rg * T / v, 'rule', { from: 0.6, w: 1.5 }); const v = Math.sqrt(NMOL * Rg * T / 24); if (v < 9.4) g.lab(T + ' K', g.X(Math.min(9.1, v + 0.3)), g.Y(NMOL * Rg * T / Math.min(9.1, v + 0.3)) - 11, { color: FB.ink('ink2'), halo: true }); }
         const [a, b] = limits(p.lock, s.P, s.V); if (p.lock === 'P') g.curve([[VMIN, s.P], [VMAX, s.P]], 'ink2', { w: 1.25, dash: [4, 4] }); if (p.lock === 'V') g.curve([[s.V, PMIN], [s.V, PMAX]], 'ink2', { w: 1.25, dash: [4, 4] }); if (p.lock === 'T' || p.lock === 'Q') g.curve(v => follow(p.lock, s.P, s.V, v), 'ink2', { w: 1.25, dash: [4, 4], from: a, to: b });
         g.curve(s.path.concat([[s.V, s.P]]), 'qx', { w: 2.5, fill: true }); g.dot(s.path[0][0], s.path[0][1], 'ink2', 4); g.dot(s.V, s.P, 'qx', 9);
       }, drag(ph, x, y, g, run) {

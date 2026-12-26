@@ -116,16 +116,17 @@
         [lo, hi] = FB.niceRange(lo, hi, def.zero !== false);
         yr = [lo, hi];
       }
-      g.axes([x0, x1], [lo, hi], { yl: `${def.label}${def.unit ? ` (${def.unit})` : ''}`, xu: run.def.tu || 's', legend: def.series.length > 1 ? def.series : null, ny: canvas.clientHeight > 150 ? 4 : 3 });
+      const tk = run.def.tk || 1; // the lab's clock can run in hours
+      g.axes([x0 * tk, x1 * tk], [lo, hi], { yl: `${def.label}${def.unit ? ` (${def.unit})` : ''}`, xu: run.def.tu || 's', legend: def.series.length > 1 ? def.series : null, ny: canvas.clientHeight > 150 ? 4 : 3 });
       const step = Math.max(1, Math.floor((H.length - i0) / 900));
       def.series.forEach((s, k) => {
-        const pts = []; for (let i = i0; i < H.length; i += step) pts.push([H[i].t, cache[k][i]]);
-        if ((H.length - 1 - i0) % step) pts.push([tEnd, cache[k][H.length - 1]]);
+        const pts = []; for (let i = i0; i < H.length; i += step) pts.push([H[i].t * tk, cache[k][i]]);
+        if ((H.length - 1 - i0) % step) pts.push([tEnd * tk, cache[k][H.length - 1]]);
         g.curve(pts, s.color, { dash: s.dash });
       });
       const v = run.view == null ? H.length - 1 : run.view;
-      if (run.view != null) { const X = g.X(H[v].t); g.line(X, g.area.T, X, g.area.B, FB.ink('ink'), 1.5); }
-      def.series.forEach((s, k) => { const y = cache[k][v]; if (isFinite(y) && H[v].t >= x0 && y >= lo && y <= hi) g.dot(H[v].t, y, s.color, 4.5); });
+      if (run.view != null) { const X = g.X(H[v].t * tk); g.line(X, g.area.T, X, g.area.B, FB.ink('ink'), 1.5); }
+      def.series.forEach((s, k) => { const y = cache[k][v]; if (isFinite(y) && H[v].t >= x0 && y >= lo && y <= hi) g.dot(H[v].t * tk, y, s.color, 4.5); });
     });
     return g;
   };

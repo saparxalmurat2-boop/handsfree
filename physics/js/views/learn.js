@@ -82,7 +82,7 @@
       h('section.band', h('div.wrap.lesson', h('div', secs.map(section)),
         h('aside', h('nav', { 'aria-label': T('Sections', 'Qismlar') }, links), h('p', { style: { 'margin-top': '14px' } }, h('a.btn.small', { href: `#quiz-${course}-${u.n}` }, T('Practice this unit', "Shu bo'lim mashqlari")))))),
       h('section.band.wash', h('div.wrap', h('div.todo',
-        h('a', { href: `#quiz-${course}-${u.n}` }, h('div', h('h3', T(`Practice ${u.title.toLowerCase()}`, `Mashq: ${u.title.toLowerCase()}`)), h('p.small.dim', T('Mixed questions on the whole unit.', "Butun bo'lim bo'yicha aralash savollar."))), h('span.go')),
+        h('a', { href: `#quiz-${course}-${u.n}` }, h('div', h('h3', T(`Practice ${FB.lower(u.title)}`, `Mashq: ${FB.lower(u.title)}`)), h('p.small.dim', T('Mixed questions on the whole unit.', "Butun bo'lim bo'yicha aralash savollar."))), h('span.go')),
         next && h('a', { href: `#learn-${course}-${next.n}` }, h('div', h('h3', T(`Unit ${next.n}. `, `${next.n}-bo'lim. `) + next.title), h('p.small.dim', (FB.lessons[next.lesson] || {}).blurb)), h('span.go'))))), FB.footer());
     return () => stops.forEach(f => f());
   };

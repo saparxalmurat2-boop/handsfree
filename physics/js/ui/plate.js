@@ -116,7 +116,7 @@
       c.restore();
     }
     /** Arrow from (x,y) by (dx,dy) px, up = positive dy. label is math like F_N. */
-    arrow(x, y, dx, dy, color, label, { w = 3, side = 0, size = 17 } = {}) {
+    arrow(x, y, dx, dy, color, label, { w = 3, side = 0, size = 17, gap = 14 } = {}) {
       const L = Math.hypot(dx, dy); if (L < 1.5) return;
       const c = this.c, x2 = x + dx, y2 = y - dy, ux = dx / L, uy = -dy / L, hd = Math.min(11, L * 0.6);
       this.line(x, y, x2 - ux * hd * 0.7, y2 - uy * hd * 0.7, color, w);
@@ -126,7 +126,7 @@
       c.closePath(); c.fillStyle = color; c.fill();
       if (label) {
         // Sit just past the tip, or to one side of it when asked.
-        const off = 14, lx = x2 + ux * off + -uy * side * off, ly = y2 + uy * off + ux * side * off;
+        const off = gap, lx = x2 + ux * off + -uy * side * off, ly = y2 + uy * off + ux * side * off;
         this.math(label, FB.clamp(lx, 12, this.w - 12), FB.clamp(ly, 12, this.h - 12), { size });
       }
     }

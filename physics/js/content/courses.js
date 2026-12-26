@@ -115,6 +115,9 @@
   for (const id of FB.courseOrder) for (const u of FB.courses[id].units) for (const x of u.topics) if (!first[x.k]) first[x.k] = x;
   FB.topicKeys = Object.keys(first);
   FB.topicTitle = k => first[k].t;
+  /** Any title in lower case, keeping people's names. */
+  const names = /^(Newton|Kirchhoff|Gauss|Ampère|Compton|Bernoulli|Hooke|Kepler|Doppler|Bohr|Faraday|Lenz|Biot|Archimedes|Earth|Atwood|Snell|Young|Nyuton|Kirxgof|Amper|Kompton|Bernulli|Guk\b|Bor\b|Faradey|Lens(?!es)|Arximed|Yer|Atvud|Snellius|Yung|LC|LR|RC|PV|EYuK|AP)/;
+  FB.lower = t => t.split(/(?<=[\s–-])/).map(w => (names.test(w) ? w : w.toLowerCase())).join('');
   /** A topic title for the middle of a sentence. */
   FB.topicPhrase = function (k) {
     const t = first[k].t;

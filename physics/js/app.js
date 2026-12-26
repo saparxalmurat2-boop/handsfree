@@ -106,7 +106,7 @@
     FB.store.loadLocal();
     if (saved && saved.session) FB.session = saved.session;
     showLang(FB.store.s.prefs.lang || (/^uz/i.test(navigator.language || '') ? 'uz' : 'en'));
-    FB.setCourse(FB.store.s.course.id, true);
+    FB.setCourse(FB.courses[FB.store.s.course.id] ? FB.store.s.course.id : FB.courseOrder[0], true);
     root.addEventListener('hashchange', FB.route);
     FB.route();
     if (saved && saved.y) root.scrollTo(0, saved.y);

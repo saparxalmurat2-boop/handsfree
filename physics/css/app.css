@@ -61,8 +61,10 @@ button { cursor: pointer; }
 code { font: 500 .92em/1.4 ui-monospace, Menlo, Consolas, monospace; background: var(--wash); padding: .1em .35em; border-radius: 3px; overflow-wrap: anywhere; }
 canvas, svg, img { display: block; max-width: 100%; }
 .nb { white-space: nowrap; }
+a.sr:focus { width: auto; height: auto; clip-path: none; z-index: 60; top: 8px; left: 8px; padding: 12px 16px; background: var(--paper); color: var(--ink); }
 .katex svg, .katex img { max-width: none; } /* accents such as vector arrows sit in boxes of no width */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+a.sr:focus { width: auto; height: auto; clip-path: none; z-index: 60; top: 8px; left: 8px; padding: 12px 16px; background: var(--paper); color: var(--ink); }
 .dim { color: var(--ink2); }
 .small { font-size: 14px; line-height: 1.45; }
 .tnum { font-variant-numeric: tabular-nums; }
@@ -200,6 +202,7 @@ th { font-weight: 700; }
 .map .cell:last-child { border-radius: 0 4px 4px 0; overflow: hidden; }
 .map .cell i { display: block; height: 100%; background: var(--cover); }
 .map .num { text-align: right; font-size: 15px; white-space: nowrap; }
+a.sr:focus { width: auto; height: auto; clip-path: none; z-index: 60; top: 8px; left: 8px; padding: 12px 16px; background: var(--paper); color: var(--ink); }
 
 /* ---------- lists of things to do ---------- */
 .todo { border-top: 2px solid var(--ink); }
@@ -286,6 +289,7 @@ th { font-weight: 700; }
 .field input { flex: 1; border: 0; background: none; padding: 10px 14px; font-size: 18px; outline: none; min-width: 60px; width: 100%; }
 .field:focus-within { outline: 3px solid var(--qx); outline-offset: 2px; }
 .field .unit { padding-right: 14px; font-size: 18px; white-space: nowrap; }
+a.sr:focus { width: auto; height: auto; clip-path: none; z-index: 60; top: 8px; left: 8px; padding: 12px 16px; background: var(--paper); color: var(--ink); }
 .preview { min-height: 34px; font-size: 17px; color: var(--ink2); overflow-x: auto; }
 .preview .bad { color: var(--bad); font-size: 15px; }
 .keys { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -331,6 +335,7 @@ textarea { width: 100%; border: 1.5px solid var(--ink2); border-radius: 4px; bac
 .ctl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; align-items: baseline; }
 .ctl label { font-size: 15px; font-weight: 600; }
 .ctl output { font-size: 15px; white-space: nowrap; }
+a.sr:focus { width: auto; height: auto; clip-path: none; z-index: 60; top: 8px; left: 8px; padding: 12px 16px; background: var(--paper); color: var(--ink); }
 .ctl input[type=range] { grid-column: 1 / -1; width: 100%; height: 36px; margin: 0; accent-color: var(--ink); cursor: pointer; }
 .ctl .seg { grid-column: 1 / -1; margin-top: 4px; justify-self: start; }
 .ctl .seg button { font-size: 14px; padding-inline: 11px; }
@@ -367,6 +372,7 @@ textarea { width: 100%; border: 1.5px solid var(--ink2); border-radius: 4px; bac
 select.scrub { cursor: pointer; min-height: 34px; }
 .scrub option { background: #fff; color: #121316; }
 .out { font-weight: 750; white-space: nowrap; }
+a.sr:focus { width: auto; height: auto; clip-path: none; z-index: 60; top: 8px; left: 8px; padding: 12px 16px; background: var(--paper); color: var(--ink); }
 
 /* ---------- equations ---------- */
 .eqs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr)); gap: 0 36px; }

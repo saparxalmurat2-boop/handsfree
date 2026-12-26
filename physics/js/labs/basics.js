@@ -116,7 +116,7 @@
       const px0 = wall - pad + (s.F || (s.x > 0 && !p.e) ? press : 0), n = 7, pts = []; for (let i = 0; i <= n * 2; i++) pts.push([px0 + (wall - px0) * i / (n * 2), yf - pl.h * 0.17 + (i % 2 ? -1 : 1) * pl.h * 0.09]);
       pl.path(pts, C.dim, 2.5); pl.line(px0, yf - pl.h * 0.3, px0, yf - 2, C.dim, 4);
       run.flashes(0.05).forEach(q => { if (q.x < s.x - 0.02 || p.e) cart(pl, wall - pad + q.x * m - w / 2, yf, w, hgt, { alpha: 0.13 }); }); cart(pl, x - w / 2, yf, w, hgt, { label: tall(pl) ? '' : FB.dec(p.m) + ' kg' });
-      if (run.show.v && Math.abs(s.v) > 0.05) pl.arrow(x - w / 2, yf - hgt * 1.95, s.v * m * 0.2, 0, C.v, 'v', {}); if (run.show.F && s.F < -1) pl.arrow(x, yf - hgt * 0.75, Math.max(-pl.w * 0.5, s.F * m / 160), 0, C.F, 'F', { w: 4 });
+      if (run.show.v && Math.abs(s.v) > 0.05) pl.arrow(x - w, yf - hgt * 1.95, s.v * m * 0.2, 0, C.v, 'v', {}); if (run.show.F && s.F < -1) pl.arrow(x, yf - hgt * 0.75, Math.max(-pl.w * 0.5, s.F * m / 160), 0, C.F, 'F', { w: 4 });
     },
     reads: [
       { label: 'Change in momentum', unit: 'kg·m/s', dp: 1, color: 'p', f: (s, p) => -J(p) }, { label: 'Largest force', unit: 'N', dp: 0, color: 'f', f: (s, p) => 2 * J(p) / p.T },
@@ -127,7 +127,7 @@
       if (!run.cur || ['m', 'v0', 'T', 'e'].some(k => run.cur[k] !== p[k])) { run.prev = run.cur; run.cur = { ...p }; }
       g.axes([0, end], [0, FB.niceRange(0, hi, true)[1]], { yl: 'Size of the force on the cart (N)', xl: 'time (s)' });
       const one = (q, col, o) => g.curve(t => force(q, t), col, { n: 600, from: Math.max(0, T0 - 0.01), to: Math.min(end, T0 + q.T + 0.01), ...o });
-      if (run.prev) one(run.prev, 'ink2', { w: 1.5, dash: [4, 4] }); one(p, 'qf', { fill: true }); g.lab(`area = ${FB.fixed(J(p), 1)} N·s`, FB.clamp(g.X(T0 + p.T / 2) + 14, g.area.L + 8, g.area.R - 120), g.area.B - 12, { halo: true, weight: 650 });
+      if (run.prev) one(run.prev, 'ink2', { w: 1.5, dash: [4, 4] }); one(p, 'qf', { fill: true }); g.lab(`area = ${FB.fixed(J(p), 1)} N·s`, FB.clamp(g.X(T0 + p.T / 2) + 14, g.area.L + 8, g.area.R - 120), g.area.B - 26, { halo: true, weight: 650 });
       if (!run.thumb) g.line(g.X(run.time), g.area.T, g.X(run.time), g.area.B, FB.ink('ink'), 1.5);
     }, h: 220 }],
     thumb: { p: { T: 0.3 }, t: 0.62 },

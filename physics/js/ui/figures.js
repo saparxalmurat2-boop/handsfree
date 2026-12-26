@@ -33,7 +33,7 @@
   const ln = (x1, y1, x2, y2, o = {}) => `<line x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}" class="${o.k || 'ln'}"${o.c ? ` style="stroke:${col(o.c)}"` : ''}${o.w ? ` stroke-width="${o.w}"` : ''}${o.d ? ` stroke-dasharray="${o.d === true ? '5 5' : o.d}"` : ''}/>`;
   const pa = (pts, o = {}) => `<path d="M${pts.map(p => n(p[0]) + ' ' + n(p[1])).join('L')}${o.z ? 'Z' : ''}" class="${o.k || 'ln'}" style="${o.c ? `stroke:${col(o.c)};` : ''}${o.f ? `fill:${o.f};` : ''}${o.w ? `stroke-width:${o.w};` : ''}"${o.d ? ` stroke-dasharray="${o.d === true ? '5 5' : o.d}"` : ''}/>`;
   const ci = (x, y, r, o = {}) => `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" class="${o.k || 'sol'}" style="${o.c ? `stroke:${col(o.c)};` : ''}${o.f ? `fill:${o.f};` : ''}"/>`;
-  const re = (x, y, w, h, o = {}) => `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="${o.r ?? 2}" class="${o.k || 'sol'}"${o.t ? ` transform="rotate(${o.t})"` : ''} style="${o.f ? `fill:${o.f};` : ''}${o.c ? `stroke:${col(o.c)};` : ''}"/>`;
+  const re = (x, y, w, h, o = {}) => `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="${o.r ?? 2}" class="${o.k || 'sol'}"${o.t ? ` transform="rotate(${o.t})"` : ''}${o.d ? ' stroke-dasharray="6 5"' : ''} style="${o.f ? `fill:${o.f};` : ''}${o.c ? `stroke:${col(o.c)};` : ''}"/>`;
   /** Arrow with a solid head; label sits past the tip unless o.at gives an offset. */
   function ar(x1, y1, x2, y2, o = {}) {
     const g = Math.atan2(y2 - y1, x2 - x1), L = Math.hypot(x2 - x1, y2 - y1), H = Math.min(11, L * 0.6), c = col(o.c), bx = x2 - H * 0.9 * Math.cos(g), by = y2 - H * 0.9 * Math.sin(g), p = (r, a) => `${n(x2 - r * Math.cos(g + a))} ${n(y2 - r * Math.sin(g + a))}`;
