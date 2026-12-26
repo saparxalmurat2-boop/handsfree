@@ -40,7 +40,7 @@
     let s = `<line x1="${n(x1)}" y1="${n(y1)}" x2="${n(bx)}" y2="${n(by)}" stroke="${c}" stroke-width="${o.w || 3}"${o.d ? ' stroke-dasharray="6 5"' : ''}/><path d="M${n(x2)} ${n(y2)}L${p(H * 1.12, 0.44)}L${p(H * 1.12, -0.44)}Z" fill="${c}"/>`;
     if (o.l) { const [dx, dy] = o.at || [15 * Math.cos(g), 15 * Math.sin(g)]; s += tx(x2 + dx, y2 + dy, o.l, { a: o.a }); } return s;
   }
-  const svg = (w, h, body, label = 'Figure') => `<svg class="fx" viewBox="0 0 ${w} ${h}" role="img" aria-label="${FB.esc(FB.tr(label))}" style="max-width:${w}px;width:100%;height:auto;overflow:visible">${body}</svg>`;
+  const svg = (w, h, body, label = 'Figure', done) => `<svg class="fx" viewBox="0 0 ${w} ${h}" role="img" aria-label="${FB.esc(done ? label : FB.tr(label))}" style="max-width:${w}px;width:100%;height:auto;overflow:visible">${body}</svg>`;
   const ground = (x1, x2, y) => { let s = ln(x1, y, x2, y); for (let x = x1 + 6; x < x2; x += 14) s += ln(x, y + 1, x - 7, y + 9, { k: 'hatch' }); return s; };
   const arc = (x, y, r, a0, a1, o = {}) => { const p = a => `${n(x + r * Math.cos(a * RAD))} ${n(y - r * Math.sin(a * RAD))}`; return `<path d="M${p(a0)}A${r} ${r} 0 ${Math.abs(a1 - a0) > 180 ? 1 : 0} ${a1 > a0 ? 0 : 1} ${p(a1)}" class="${o.k || 'thin'}"${o.c ? ` style="stroke:${col(o.c)}"` : ''}/>`; };
   const zig = (x1, y1, x2, y2, k = 6, amp = 8) => { const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, p = [[x1, y1]]; for (let i = 0; i < k * 2; i++) { const d = (i + 0.5) / (k * 2) * L, s = i % 2 ? -amp : amp; p.push([x1 + ux * d - uy * s, y1 + uy * d + ux * s]); } p.push([x2, y2]); return pa(p); };
@@ -63,7 +63,7 @@
     for (const [a, b, t, dx = 10, dy = -10] of o.dots || []) s += ci(X(a), Y(b), 5, { f: 'var(--ink)', c: 'var(--paper)' }) + (t ? tx(X(a) + dx, Y(b) + dy, t, { a: dx < 0 ? 'end' : dx ? 'start' : 'middle' }) : '');
     for (const [a, b, t, al] of o.notes || []) s += tx(X(a), Y(b), t, { a: al });
     if (o.yl) s += tx(4, 11, o.yl, { a: 'start', size: 13, b: true, halo: false }); if (o.xl) s += tx((L + R) / 2, h - 9, o.xl, { size: 13, b: true, halo: false });
-    return svg(w, h, s, o.alt || `Graph of ${o.yl || 'a quantity'} against ${o.xl || 'another'}`);
+    return svg(w, h, s, o.alt || FB.t(`Graph of ${o.yl || 'a quantity'} against ${o.xl || 'another'}`, `Grafik: ${FB.tr(o.yl) || 'kattalik'} (vertikal), ${FB.tr(o.xl) || 'kattalik'} (gorizontal)`), !o.alt);
   }
 
   /** Forces on a dot. f: [{a: degrees, l: length in px, t: label, c, d}] */

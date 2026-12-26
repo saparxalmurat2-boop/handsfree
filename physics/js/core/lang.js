@@ -10,7 +10,9 @@
    is looked up as 'area = # m'. */
 (function (root) {
   'use strict';
-  const FB = root.FB, words = new Map(), NUM = /[−-]?\d+(?:\.\d+)?/g;
+  const FB = root.FB, words = new Map(), made = new Set(), NUM = /[−-]?\d+(?:\.\d+)?/g,
+    // 'N·m', '5.2 kPa', '12,300 km': units read the same in both languages.
+    UNIT = /^(?:kg|[ckmnpμ]?m|k?Pa|[kM]?eV|[kMμmnp]?[CFJNWVATHK]|[mk]?Hz|rad|atm|m?Wb|mol|min|s|h|u|g|L|mg)$/, UNITS = { test: s => (s.match(/[A-Za-zμ]+/g) || []).every(w => UNIT.test(w)) };
   FB.lang = 'en';
 
   /** The Uzbek letters oʻ and gʻ and the tutuq belgisi are typed with a plain ' and shown properly. Math is left alone. */
@@ -18,15 +20,15 @@
 
   FB.t = (en, uz) => FB.lang === 'uz' && uz !== undefined ? fix(uz) : en;
 
-  FB.addWords = list => { for (const k in list) words.set(k, fix(list[k])); };
+  FB.addWords = list => { for (const k in list) { const v = fix(list[k]); words.set(k, v); made.add(v.replace(NUM, '#')); } };
   FB.tr = function (s) {
-    if (FB.lang !== 'uz' || typeof s !== 'string' || !/[A-Za-z]{2}/.test(s)) return s;
+    if (FB.lang !== 'uz' || typeof s !== 'string' || !/[A-Za-z]{2}/.test(s) || UNITS.test(s)) return s;
     const key = s.trim(), hit = words.get(key); if (hit !== undefined) return s.replace(key, () => hit);
     const n = [], k = key.replace(NUM, m => (n.push(m), '#')), form = n.length ? words.get(k) : undefined;
     if (form !== undefined) { let i = 0; return s.replace(key, () => form.replace(/#(\d)?/g, (_, d) => n[d ? d - 1 : i++])); }
     const unit = key.match(/^(.+?)( \([^()]*\))$/); if (unit && words.has(unit[1])) return words.get(unit[1]) + unit[2]; // 'Velocity (m/s)'
-    if (key.includes(', ')) { const parts = key.split(', '), out = parts.map(p => FB.tr(p)); if (out.every((p, i) => p !== parts[i])) return out.join(', '); }
-    if (FB.missing) FB.missing.add(k); // the tests collect what has no translation yet
+    if (key.includes(', ')) { const parts = key.split(', '), out = parts.map(p => FB.tr(p)); if (out.every((p, i) => p !== parts[i] || UNITS.test(p))) return out.join(', '); }
+    if (FB.missing && !made.has(k.replace(/ \([^()]*\)$/, ''))) FB.missing.add(k); // the tests collect what has no translation yet
     return s;
   };
 
