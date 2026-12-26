@@ -8,23 +8,25 @@
   const FB = root.FB, RAD = Math.PI / 180;
   const n = v => +(+v).toFixed(2), col = c => c && c.length === 1 ? `var(--q${c})` : c || 'var(--ink)';
 
+  const CMD = { tau: 'τ', mu: 'μ', theta: 'θ', phi: 'φ', rho: 'ρ', omega: 'ω', Delta: 'Δ', 'mathcal E': 'ℰ', ' ': '\u00a0', ',': '\u2009' };
   /** Math label: italic letters, upright subscripts and digits. */
   function math(s) {
     let out = '', drop = 0;
     const back = () => { if (drop) { out += `<tspan dy="-${drop}">\u200a</tspan>`; drop = 0; } };
-    s = s.replace(/-/g, '−');
+    s = s.replace(/-/g, '−').replace(/\\vec ?/g, '').replace(/\\sqrt\{(.*)\}/, '√($1)').replace(/\\ ?\\mathrm\{([^}]*)\}/g, (_, u) => '\u00a0' + u).replace(/\\(tau|mu|theta|phi|rho|omega|Delta|mathcal E|[ ,])/g, (_, k) => CMD[k]);
     for (let i = 0; i < s.length; i++) {
       if (s[i] === '_' || s[i] === '^') {
         const up = s[i] === '^'; let t = s[++i]; if (t === '{') { const j = s.indexOf('}', i); t = s.slice(i + 1, j); i = j; }
         out += `<tspan class="r" dy="${up ? -6 : 4}" font-size="12">${FB.esc(t)}</tspan>`; out += `<tspan dy="${up ? 6 : -4}">\u200a</tspan>`; continue;
       }
-      const m = s.slice(i).match(/^[^A-Za-zα-ωΑ-Ω_^]+/); if (m) { out += `<tspan class="r">${FB.esc(m[0])}</tspan>`; i += m[0].length - 1; } else out += FB.esc(s[i]);
+      if (s[i] === 'ℰ') { out += '<tspan class="cal">E</tspan>'; continue; }
+      const m = s.slice(i).match(/^[^ℰA-Za-zα-ωΑ-Ω_^]+/); if (m) { out += `<tspan class="r">${FB.esc(m[0])}</tspan>`; i += m[0].length - 1; } else out += FB.esc(s[i]);
     }
     back(); return out;
   }
   /** Text at (x, y). o: {a: 'start'|'middle'|'end', c, size, b (bold), halo} */
   function tx(x, y, s, o = {}) {
-    const isM = s[0] === '$', body = isM ? math(s.replace(/^\$|\$$/g, '')) : FB.esc(FB.tr(s));
+    const isM = /^\$[^$]*\$?$/.test(s), mixed = !isM && s.includes('$'), body = isM ? math(s.replace(/^\$|\$$/g, '')) : mixed ? s.split('$').map((p, i) => i % 2 ? `<tspan class="m">${math(p)}</tspan>` : FB.esc(FB.tr(p)).replace(/^ | $/g, '\u00a0')).join('') : FB.esc(FB.tr(s));
     return `<text x="${n(x)}" y="${n(y + (o.size || (isM ? 17 : 14)) * 0.35)}" text-anchor="${o.a || 'middle'}"${isM ? ' class="m"' : ''}${o.c ? ` style="fill:${col(o.c)}"` : ''}${o.size ? ` font-size="${o.size}"` : ''}${o.b ? ' font-weight="700"' : ''}${o.halo === false ? '' : ' paint-order="stroke" stroke="var(--paper)" stroke-width="4" stroke-linejoin="round"'}>${body}</text>`;
   }
   const ln = (x1, y1, x2, y2, o = {}) => `<line x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}" class="${o.k || 'ln'}"${o.c ? ` style="stroke:${col(o.c)}"` : ''}${o.w ? ` stroke-width="${o.w}"` : ''}${o.d ? ` stroke-dasharray="${o.d === true ? '5 5' : o.d}"` : ''}/>`;
