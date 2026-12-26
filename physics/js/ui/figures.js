@@ -6,7 +6,7 @@
 (function (root) {
   'use strict';
   const FB = root.FB, RAD = Math.PI / 180;
-  const n = v => +(+v).toFixed(2), col = c => c && c.length === 1 ? `var(--q${c})` : c || 'var(--ink)';
+  const n = v => +(+v).toFixed(2), col = c => c === 'k' ? 'var(--ink)' : c && c.length === 1 ? `var(--q${c})` : c || 'var(--ink)';
 
   const CMD = { tau: 'τ', mu: 'μ', theta: 'θ', phi: 'φ', rho: 'ρ', omega: 'ω', Delta: 'Δ', 'mathcal E': 'ℰ', ' ': '\u00a0', ',': '\u2009' };
   /** Math label: italic letters, upright subscripts and digits. */

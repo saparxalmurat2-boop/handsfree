@@ -191,9 +191,15 @@
     return `${id[0]}_{${id.slice(1)}}`;
   }
   const PREC = { '+': 1, '-': 1, '*': 2, neg: 2, '/': 2, '^': 3 };
+  /** (-b)t/m is written -bt/m: the sign moves to the front. */
+  function front(x) {
+    if (x.op !== '*' && x.op !== '/') return x;
+    const a = front(x.a);
+    return a.op === 'neg' ? { op: 'neg', a: { op: x.op, a: a.a, b: x.b } } : x;
+  }
   function toTex(n, map) {
     const go = (x, min) => {
-      let s, p = 9;
+      let s, p = 9; x = front(x);
       if ('num' in x) s = FB.texGiven(x.num);
       else if ('id' in x) s = nameTex(x.id, map);
       else if (x.fn) {
@@ -208,13 +214,13 @@
       else if (x.op === '^') {
         // sin(x)^2 reads as sin^2(x)
         if (x.a.fn && TRIG.has(x.a.fn)) s = `\\${x.a.fn}^{${go(x.b, 0)}}\\!\\left(${go(x.a.a, 0)}\\right)`;
-        else s = `{${go(x.a, 3.5)}}^{${go(x.b, 0)}}`;
+        else s = `{${go(x.a, 4.5)}}^{${go(x.b, 0)}}`;
         p = 3;
       } else if (x.op === '*') {
         const l = go(x.a, 2), r = go(x.b, 2.1);
         const dot = /^[\d.]/.test(r) || (/\d$/.test(l) && /^[\d.]/.test(r));
         s = l + (dot ? '\\cdot ' : '\\,') + r; p = 2;
-      } else { s = `${go(x.a, 1)}${x.op}${go(x.b, x.op === '-' ? 1.6 : 1)}`; p = 1; }
+      } else { s = `${go(x.a, 1)}${x.op}${go(x.b, x.op === '-' || front(x.b).op === 'neg' ? 1.6 : 1)}`; p = 1; }
       return p < min ? `\\left(${s}\\right)` : s;
     };
     return go(n, 0);

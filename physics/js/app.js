@@ -71,6 +71,12 @@
   };
   langB.forEach(b => b.addEventListener('click', () => FB.setLang(b.value)));
 
+  /** Progress has arrived from another device: show it, unless that would interrupt something. */
+  FB.refresh = function () {
+    const s = FB.store.s, lang = s.prefs.lang || FB.lang, calm = /^(today|learn|labs|practice)$/.test(document.body.dataset.view), moved = pick.value !== s.course.id;
+    if (!calm) return; if (lang !== FB.lang) showLang(lang); if (moved) FB.setCourse(s.course.id, true); FB.keepScroll = true; FB.route();
+  };
+
   // ---------- small shared pieces ----------
   let toastTimer;
   FB.toast = function (text) {

@@ -168,7 +168,7 @@
     } },
     { id: 'n.age', topics: ['n7'], d: 3, skill: '2.B', gen(R) {
       const p = R.pick([12, 15, 18, 22, 30, 35, 40, 45, 60, 70, 80]), hl = 5730, T = -Math.log(p / 100) / LN2 * hl;
-      return { p: { pct: p }, ans: T, unit: t('years', 'yil'), stem: t(r`An old bone has ${p}% of the carbon-14 found in living bone. The half-life is 5730 years. How old is it?`, r`Qadimiy suyakda tirik suyakdagi uglerod-14 ning ${p}% i qolgan. Yarim yemirilish davri 5730 yil. Suyak necha yoshda?`),
+      return { p: { pct: p }, ans: T, unit: t('years', 'yil'), stem: t(r`An old bone has ${p}% of the carbon-14 found in living bone. The half-life is 5730 years. How old is it?`, r`Qadimiy suyakda tirik suyakdagi uglerod-14 ning ${p} foizi qolgan. Yarim yemirilish davri 5730 yil. Suyak necha yoshda?`),
         wrong: [[(1 - p / 100) * 2 * hl, t('Decay isn’t a straight line. Use $N=N_0e^{-\\lambda t}$.', "Yemirilish chiziqli emas. $N=N_0e^{-\\lambda t}$ dan foydalaning.")], [-Math.log(1 - p / 100) / LN2 * hl, t('Use the fraction that’s *left*.', "*Qolgan* ulushdan foydalaning.")], [-Math.log(p / 100) * hl, t('$\\lambda=\\ln2/t_{1/2}$, not $1/t_{1/2}$.', "$\\lambda=\\ln2/t_{1/2}$, $1/t_{1/2}$ emas.")], [-Math.log10(p / 100) / LN2 * hl, t('Use the natural logarithm.', "Natural logarifmdan foydalaning.")]],
         steps: [r`$\lambda=\dfrac{\ln2}{5730}=${N3(LN2 / hl)}\ \mathrm{${t('yr', 'yil')}^{-1}}$`, r`$t=\dfrac{-\ln(${p / 100})}{\lambda}=${N3(T)}$ ${t('years', 'yil')}`] };
     } },

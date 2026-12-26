@@ -19,6 +19,7 @@
     frq: {},      // question id -> {score, max, ans, t}
     exams: {},    // exam id -> finished exam summary
     prefs: { t: 0, mode: 'type' },
+    wiped: 0,     // when progress was last erased: anything older stays gone
     run: null,    // an exam in progress on this device
   });
 
@@ -61,9 +62,18 @@
 
   const newer = (a, b) => (!a ? b : !b ? a : (b.t || 0) > (a.t || 0) ? b : a);
 
+  /** A state without what was recorded before progress was erased on another device. */
+  function since(s, w) {
+    if ((s.wiped || 0) >= w) return s;
+    const out = Object.assign({}, s, { wiped: w, days: {} });
+    for (const map of ['topics', 'items', 'gym', 'frq', 'exams', 'lessons', 'labs']) out[map] = Object.fromEntries(Object.entries(s[map] || {}).filter(([, x]) => (x.t || 0) > w));
+    return out;
+  }
+
   /** Combine two saved states. Safe to repeat: merging the same thing twice changes nothing. */
   function merge(a, b) {
     if (!b || b.v !== 1) return a;
+    const w = Math.max(a.wiped || 0, b.wiped || 0); a = since(a, w); b = since(b, w);
     const out = Object.assign(blank(), a);
     out.course = newer(a.course, b.course);
     out.prefs = newer(a.prefs, b.prefs);
@@ -99,7 +109,7 @@
     /** Take in a copy from another device. */
     absorb(other) { state = merge(state, other); changed(false); },
     on(fn) { subs.add(fn); return () => subs.delete(fn); },
-    reset() { state = Object.assign(blank(), { course: state.course }); flush(); changed(true); },
+    reset() { state = Object.assign(blank(), { course: state.course, prefs: state.prefs, wiped: Date.now() }); flush(); changed(true); },
   };
   if (root.addEventListener) {
     root.addEventListener('pagehide', flush);

@@ -88,7 +88,7 @@
     { id: 'm.faraday', topics: ['b4'], d: 2, skill: '2.B', gen(R) {
       const N = R.step(20, 200, 20), s = R.step(3, 20, 1), B1 = R.step(0.1, 0.4, 0.1), dB = R.step(0.2, 1, 0.1), T = R.step(20, 400, 20), B2 = +(B1 + dB).toFixed(1), E = N * dB * (s / 100) ** 2 / (T / 1000);
       return { p: { N, s, B1, B2, T }, ans: E, unit: 'V', stem: t(r`A square coil ${Q(s, 'cm')} on a side has ${N} turns and faces a magnetic field squarely. The field grows from ${Q(B1, 'T')} to ${Q(B2, 'T')} in ${Q(T, 'ms')}. What is the average induced emf?`, r`Tomoni ${Q(s, 'cm')}, ${N} o'ramli kvadrat g'altak magnit maydonga tik turibdi. Maydon ${Q(T, 'ms')} ichida ${Q(B1, 'T')} dan ${Q(B2, 'T')} gacha ortdi. Induksion EYuK o'rtacha qancha?`),
-        wrong: [[E * B2 / dB, t('Use the *change* in the field, not its final value.', "Maydonning oxirgi qiymatini emas, *o'zgarishini* oling.")], [E / N, t('Every turn adds its own emf. Multiply by $N$.', "Har bir o'ram o'z EYuK ini qo'shadi. $N$ ga ko'paytiring.")], [E / 1000, t('Convert milliseconds to seconds.', "Millisekundni sekundga o'tkazing.")]],
+        wrong: [[E * B2 / dB, t('Use the *change* in the field, not its final value.', "Maydonning oxirgi qiymatini emas, *o'zgarishini* oling.")], [E / N, t('Every turn adds its own emf. Multiply by $N$.', "Har bir o'ram o'z EYuKini qo'shadi. $N$ ga ko'paytiring.")], [E / 1000, t('Convert milliseconds to seconds.', "Millisekundni sekundga o'tkazing.")]],
         steps: [r`$\Delta\Phi_B=A\,\Delta B=(${s / 100})^2(${dB})=${a(dB * (s / 100) ** 2, 'Wb')}$`, r`$|\varepsilon|=N\left|\dfrac{\Delta\Phi_B}{\Delta t}\right|=${N}\cdot\dfrac{${N3(dB * (s / 100) ** 2)}}{${T / 1000}}=${a(E, 'V')}$`] };
     } },
     { id: 'm.wing', topics: ['b4', 'e.motional'], d: 1, skill: '2.B', gen(R) {

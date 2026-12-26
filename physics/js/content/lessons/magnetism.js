@@ -132,7 +132,7 @@
           { trap: t('The induced force always opposes the motion. If your answer has the rod speeding itself up, a sign is wrong.', "Induksion kuch doim harakatga qarshi. Javobingizda sterjen o'zini o'zi tezlashtirayotgan bo'lsa, ishora xato.") },
         ] },
         { id: 'inductance', t: t('Inductance', 'Induktivlik'), k: ['e.ind'], b: [
-          t(r`A coil's own current makes flux through the coil. Change the current and the coil fights back with an emf of its own. **Inductance** $L$ says how hard.`, r`G'altakning o'z toki undan o'tuvchi oqimni hosil qiladi. Tokni o'zgartirsangiz, g'altak o'z EYuK i bilan qarshilik qiladi. **Induktivlik** (inductance) $L$ qanchalik kuchli ekanini bildiradi.`),
+          t(r`A coil's own current makes flux through the coil. Change the current and the coil fights back with an emf of its own. **Inductance** $L$ says how hard.`, r`G'altakning o'z toki undan o'tuvchi oqimni hosil qiladi. Tokni o'zgartirsangiz, g'altak o'z EYuKi bilan qarshilik qiladi. **Induktivlik** (inductance) $L$ qanchalik kuchli ekanini bildiradi.`),
           { f: [r`\varepsilon=-L\frac{dI}{dt}`, r`L_{sol}=\frac{\mu_{core}N^2A}{\ell}`, r`U_L=\tfrac12LI^2`], n: t('In henrys. An inductor stores energy in its magnetic field.', "Birligi genri (H). Induktiv g'altak energiyani magnit maydonida saqlaydi.") },
           { ex: t('Derive the inductance of a long solenoid.', "Uzun solenoid induktivligini keltirib chiqaring."), s: [
             t(r`Inside, $B=\mu_0\dfrac N\ell I$, so each turn has flux $\mu_0\dfrac{NIA}{\ell}$.`, r`Ichida $B=\mu_0\dfrac N\ell I$, demak har bir o'ramdan $\mu_0\dfrac{NIA}{\ell}$ oqim o'tadi.`), r`$|\varepsilon|=N\dfrac{d\Phi_B}{dt}=\dfrac{\mu_0N^2A}{\ell}\dfrac{dI}{dt}\;\Rightarrow\;L=\dfrac{\mu_0N^2A}{\ell}$`] },

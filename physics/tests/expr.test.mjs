@@ -49,6 +49,8 @@ test('preview TeX renders', () => {
   for (const s of ['sqrt(2gh)', '(v0 sin(theta))^2/(2g)', '-g(sin(theta)-mu cos(theta))', 'm1/(m1+2)', 'exp(-g h)', 'omega0^2', '2*3', 'g-(h-2)'])
     assert.doesNotThrow(() => katex.renderToString(toTex(parse(s, v)), { throwOnError: true }), s);
   assert.equal(toTex(parse('g-(h-2)', v)), 'g-\\left(h-2\\right)');
+  assert.equal(toTex(parse('(-g)*h/2', v)), '-\\frac{g\\,h}{2}');
+  assert.equal(toTex(parse('(g/h)^(1/3)', v)), '{\\left(\\frac{g}{h}\\right)}^{\\frac{1}{3}}');
 });
 
 test('numbers print at the right precision', () => {

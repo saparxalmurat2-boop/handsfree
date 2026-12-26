@@ -89,7 +89,7 @@
   /** The answer, formatted. */
   function answerTex(inst) {
     if (inst.choices) return inst.choices.find(c => c.ok).text;
-    if (inst.kind === 'num') return `$${FB.texNum(inst.ans, inst.sf || 3)}${FB.texUnit(inst.unit)}$`;
+    if (inst.kind === 'num') return `$${inst.count ? inst.ans : FB.texNum(inst.ans, inst.sf || 3)}${FB.texUnit(inst.unit)}$`;
     return `$${inst.lhs ? inst.lhs + ' = ' : ''}${FB.expr.toTex(FB.expr.parse(inst.ans, inst.vars), inst.names)}$`;
   }
 

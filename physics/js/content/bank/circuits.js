@@ -60,7 +60,7 @@
     } },
     { id: 'c.internal', topics: ['c5'], d: 3, skill: '2.B', gen(R) {
       const E = R.pick([1.5, 6, 9, 12]), rr = R.step(0.6, 1.8, 0.1), R0 = R.step(2.5, 6, 0.5), I = E / (R0 + rr), V = I * R0;
-      return { p: { E, rr, R0 }, ans: V, unit: 'V', stem: t(r`A battery has an emf of ${Q(E, 'V')} and an internal resistance of ${Q(rr, 'Ω')}. What is its terminal voltage when it runs a ${Q(R0, 'Ω')} lamp?`, r`Batareyaning EYuK i ${Q(E, 'V')}, ichki qarshiligi ${Q(rr, 'Ω')}. U ${Q(R0, 'Ω')} li lampani yoqayotganda qisqichlaridagi kuchlanish qancha?`),
+      return { p: { E, rr, R0 }, ans: V, unit: 'V', stem: t(r`A battery has an emf of ${Q(E, 'V')} and an internal resistance of ${Q(rr, 'Ω')}. What is its terminal voltage when it runs a ${Q(R0, 'Ω')} lamp?`, r`Batareyaning EYuKi ${Q(E, 'V')}, ichki qarshiligi ${Q(rr, 'Ω')}. U ${Q(R0, 'Ω')} li lampani yoqayotganda qisqichlaridagi kuchlanish qancha?`),
         wrong: [[E, t('That’s with no current flowing.', "Bu tok o'tmaganda.")], [E - E / R0 * rr, t('The current depends on the *total* resistance, $R+r$.', "Tok *umumiy* qarshilikka, $R+r$ ga bog'liq.")], [I * rr, t('That’s the voltage lost inside the battery.', "Bu batareya ichida yo'qolgan kuchlanish.")]],
         steps: [r`$I=\dfrac{${E}}{${R0}+${rr}}=${a(I, 'A')}$`, r`$\Delta V=\varepsilon-Ir=IR=${a(V, 'V')}$`] };
     } },

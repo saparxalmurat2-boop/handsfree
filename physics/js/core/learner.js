@@ -154,7 +154,7 @@
     let reason;
     const title = FB.topicPhrase(pick.k);
     if (!seenTopic) reason = FB.t(`New topic for you: ${title}.`, `Siz uchun yangi mavzu: ${title}.`);
-    else if (!scoped && m < 0.35) reason = FB.t(`Unit ${pick.u.n} is ${pick.u.w[0]}–${pick.u.w[1]}% of the exam, and ${title} is one of your weaker spots.`, `${pick.u.n}-bo'lim imtihonning ${pick.u.w[0]}–${pick.u.w[1]}% ini tashkil qiladi, bu mavzu esa sizda hozircha zaifroq: ${title}.`);
+    else if (!scoped && m < 0.35) reason = FB.t(`Unit ${pick.u.n} is ${pick.u.w[0]}–${pick.u.w[1]}% of the exam, and ${title} is one of your weaker spots.`, `${pick.u.n}-bo'lim imtihonning ${pick.u.w[0]}–${pick.u.w[1]} foizini tashkil qiladi, bu mavzu esa sizda hozircha zaifroq: ${title}.`);
     else if (predict(r, q.d, q.kind === 'mcq') < 0.6) reason = FB.t(`A stretch question. You're doing well on ${title}.`, `Qiyinroq savol. Bu mavzuda ishingiz yaxshi: ${title}.`);
     else reason = FB.t(`Keeping ${title} fresh.`, `Takrorlash uchun: ${title}.`);
     return { id: q.id, reason };

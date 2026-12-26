@@ -79,7 +79,7 @@
         t(r`Unstable nuclei **decay**. No one can say when a given nucleus will go, only how likely it is. In every **half-life** half of those still left decay.`, r`Beqaror yadrolar **yemiriladi** (decay). Aynan qaysi yadro qachon yemirilishini hech kim ayta olmaydi, faqat ehtimolini. Har bir **yarim yemirilish davrida** (half-life) qolganlarining yarmi yemiriladi.`),
         { f: [r`N=N_0e^{-\lambda t}`, r`\lambda=\frac{\ln2}{t_{1/2}}`], n: t('Here λ is the decay constant, not a wavelength.', "Bu yerda λ — yemirilish doimiysi, to'lqin uzunligi emas.") },
         { lab: 'decay', reads: [0, 2], missions: ['three', 'next', 'log'] },
-        { ex: t('Wood from an old boat has 30% of the carbon-14 that living wood has. Its half-life is 5730 years. How old is the boat?', "Eski qayiq yog'ochida tirik daraxtdagi uglerod-14 ning 30% i qolgan. Yarim yemirilish davri 5730 yil. Qayiq necha yoshda?"), s: [
+        { ex: t('Wood from an old boat has 30% of the carbon-14 that living wood has. Its half-life is 5730 years. How old is the boat?', "Eski qayiq yog'ochida tirik daraxtdagi uglerod-14 ning 30 foizi qolgan. Yarim yemirilish davri 5730 yil. Qayiq necha yoshda?"), s: [
           r`$0.30=e^{-\lambda t},\quad\lambda=\dfrac{0.693}{5730}=1.21\times10^{-4}\ \mathrm{yr^{-1}}$`, r`$t=\dfrac{-\ln0.30}{\lambda}=9950$ ${t('years', 'yil')}`] },
         { trap: t('After two half-lives a quarter is left, not zero. Each half-life takes half of what’s *left*.', "Ikki yarim yemirilish davridan keyin nol emas, choragi qoladi. Har bir davr *qolganining* yarmini oladi.") },
       ] },

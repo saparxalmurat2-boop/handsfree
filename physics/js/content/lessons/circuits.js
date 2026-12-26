@@ -64,7 +64,7 @@
 - **Boshida** zaryadsiz kondensator oddiy sim kabi ishlaydi.
 - **Uzoq vaqtdan keyin** u to'ladi va uning tarmog'idan tok o'tmaydi.`),
         { fig: rc() },
-        { f: r`\tau=RC`, n: t('The time constant. After one τ the capacitor is 63% charged, or has 37% of its charge left when discharging.', "Vaqt doimiysi (time constant). Bitta τ dan keyin kondensator 63% zaryadlanadi, razryadlanayotganda esa zaryadining 37% i qoladi.") },
+        { f: r`\tau=RC`, n: t('The time constant. After one τ the capacitor is 63% charged, or has 37% of its charge left when discharging.', "Vaqt doimiysi (time constant). Bitta τ dan keyin kondensator 63% zaryadlanadi, razryadlanayotganda esa zaryadining 37 foizi qoladi.") },
         { lab: 'transient', p: { kind: 'rc' }, controls: ['on', 'R', 'C'], reads: [2], graphs: [0, 1], missions: ['start', 'dis'] },
         { only: ['em'], ex: t(r`A battery $\varepsilon$ charges an empty capacitor $C$ through a resistor $R$. Derive $q(t)$.`, r`$\varepsilon$ batareya bo'sh $C$ kondensatorni $R$ rezistor orqali zaryadlamoqda. $q(t)$ ni keltirib chiqaring.`), s: [
           t(r`The loop rule: $\varepsilon-R\dfrac{dq}{dt}-\dfrac qC=0$.`, r`Kontur qoidasi: $\varepsilon-R\dfrac{dq}{dt}-\dfrac qC=0$.`), t(r`Separate: $\dfrac{dq}{C\varepsilon-q}=\dfrac{dt}{RC}$.`, r`O'zgaruvchilarni ajratamiz: $\dfrac{dq}{C\varepsilon-q}=\dfrac{dt}{RC}$.`), t(r`Integrate from $q=0$ at $t=0$: $-\ln\dfrac{C\varepsilon-q}{C\varepsilon}=\dfrac{t}{RC}$.`, r`$t=0$ da $q=0$ dan integrallaymiz: $-\ln\dfrac{C\varepsilon-q}{C\varepsilon}=\dfrac{t}{RC}$.`), r`$q=C\varepsilon\left(1-e^{-t/RC}\right),\qquad I=\dfrac{\varepsilon}{R}e^{-t/RC}$`] },

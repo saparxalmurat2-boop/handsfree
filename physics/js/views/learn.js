@@ -28,7 +28,7 @@
         h('section.band', h('div.wrap', h('div.toc', c.units.map(u => {
           const L = FB.lessons[u.lesson], secs = FB.lessonSections(L, id), n = secs.filter(s => isRead(u.lesson, s.id)).length, m = FB.learn.unitMastery(u);
           return h('a', { href: `#learn-${id}-${u.n}` }, h('span.big', u.n), h('div.stack-s', h('h2', u.title), h('p.read.dim', L.blurb)),
-            h('div.side.stack-s', h('p.small', T(`${u.w[0]}–${u.w[1]}% of the exam`, `Imtihonning ${u.w[0]}–${u.w[1]}% i`)), FB.meter(m, T(`${Math.round(m * 100)}% mastered`, `${Math.round(m * 100)}% o'zlashtirilgan`)), h('p.small.dim', n === secs.length ? T('All sections read', "Hamma qismlar o'qilgan") : n ? T(`${n} of ${secs.length} sections read`, `${secs.length} qismdan ${n} tasi o'qilgan`) : T(`${secs.length} sections`, `${secs.length} ta qism`))));
+            h('div.side.stack-s', h('p.small', T(`${u.w[0]}–${u.w[1]}% of the exam`, `Imtihonning ${u.w[0]}–${u.w[1]} foizi`)), FB.meter(m, T(`${Math.round(m * 100)}% mastered`, `${Math.round(m * 100)}% o'zlashtirilgan`)), h('p.small.dim', n === secs.length ? T('All sections read', "Hamma qismlar o'qilgan") : n ? T(`${n} of ${secs.length} sections read`, `${secs.length} qismdan ${n} tasi o'qilgan`) : T(`${secs.length} sections`, `${secs.length} ta qism`))));
         })))), FB.footer());
     };
     show(); return FB.onCourse(show);
@@ -78,7 +78,7 @@
     };
 
     el.append(
-      h('section.band.cover', h('div.wrap.stack-s', h('p', T(`${c.name}, unit ${u.n}`, `${c.name}, ${u.n}-bo'lim`)), h('h1', u.title), h('p.read', L.blurb), h('p.small', T(`${u.w[0]}–${u.w[1]}% of the exam.`, `Imtihonning ${u.w[0]}–${u.w[1]}% i.`)))),
+      h('section.band.cover', h('div.wrap.stack-s', h('p', T(`${c.name}, unit ${u.n}`, `${c.name}, ${u.n}-bo'lim`)), h('h1', u.title), h('p.read', L.blurb), h('p.small', T(`${u.w[0]}–${u.w[1]}% of the exam.`, `Imtihonning ${u.w[0]}–${u.w[1]} foizi.`)))),
       h('section.band', h('div.wrap.lesson', h('div', secs.map(section)),
         h('aside', h('nav', { 'aria-label': T('Sections', 'Qismlar') }, links), h('p', { style: { 'margin-top': '14px' } }, h('a.btn.small', { href: `#quiz-${course}-${u.n}` }, T('Practice this unit', "Shu bo'lim mashqlari")))))),
       h('section.band.wash', h('div.wrap', h('div.todo',
