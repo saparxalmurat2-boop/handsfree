@@ -114,7 +114,7 @@ test('questions: numbers, wording, and distractors hold for many seeds in both l
         const c = FB.quiz.make(id, seed * 7919, 'choice', 'en');
         if (c.choices.length !== 4 || new Set(c.choices.map(x => x.text)).size !== 4) { bad(id, `seed ${seed}: ${c.choices.length} choices`); break; }
         if (c.choices.filter(x => !x.ok && x.why).length < 2) few++;
-        for (const [v] of a.wrong) if (Math.abs(v - a.ans) <= 0.02 * Math.abs(a.ans) && Math.abs(a.ans) > 1e-9) few += 0.3;
+        for (const [v] of a.wrong) if (Math.abs(v - a.ans) <= (a.count ? 1e-6 : 0.02) * Math.abs(a.ans) && Math.abs(a.ans) > 1e-9) few += 0.3;
       }
       if (few > N * 0.2) bad(id, `too few distinct mistakes in ${Math.round(few / N * 100)}% of seeds`);
       if (answers.size < 6) bad(id, `only ${answers.size} different answers`);

@@ -5,6 +5,8 @@
      generated   {gen(r, g) -> {stem, ans, unit, wrong, steps, ...}}  new numbers every time
      symbolic    {vars, ans: 'g*sin(theta)', wrong: [[expr, why]], ...}
      conceptual  {ok, no: [[choice, why], ...], why}
+   A generated answer that counts something (protons, spectral lines) has
+   `count: true`: only the exact number is right.
    `wrong` lists the values that common mistakes produce, each with the reason,
    so a wrong number can be answered with "you used sine where it needs cosine"
    and not just "incorrect". */
@@ -68,11 +70,12 @@
       const taken = [inst.ans];
       const opts = [];
       const add = (x, why) => {
-        if (opts.length >= 3 || !isFinite(x) || taken.some(t => near(x, t, 0.05) || show(x) === show(t))) return;
+        if (opts.length >= 3 || !isFinite(x) || (inst.count && x < 0) || taken.some(t => near(x, t, inst.count ? 1e-6 : 0.05) || show(x) === show(t))) return;
         taken.push(x);
         opts.push({ text: show(x), why, val: x });
       };
       for (const [x, why] of r.shuffle(inst.wrong || [])) add(x, why);
+      if (inst.count) for (const d of r.shuffle([-2, -1, 1, 2])) add(inst.ans + d, '');
       for (const f of r.shuffle([2, 0.5, 1.5, Math.SQRT2, 0.71, 3])) add(inst.ans * f, '');
       inst.choices = [{ text: show(inst.ans), ok: true, val: inst.ans }, ...opts].sort((a, b) => a.val - b.val);
     } else {
@@ -101,9 +104,10 @@
     try { x = FB.expr.evaluate(FB.expr.parse(text, []), {}, deg); } catch (e) { return { error: e.message }; }
     if (!isFinite(x)) return { error: T('That doesn’t come out to a number.', "Bu ifoda son bermaydi.") };
     const targets = inst.alt === undefined ? [inst.ans] : [inst.ans, inst.alt];
-    if (targets.some(t => near(x, t, TOL) || twoFigs(x, t))) return { ok: true, value: x };
-    const hit = (inst.wrong || []).find(([w]) => near(x, w, 0.015));
+    if (targets.some(t => inst.count ? near(x, t, 1e-6) : near(x, t, TOL) || twoFigs(x, t))) return { ok: true, value: x };
+    const hit = (inst.wrong || []).find(([w]) => near(x, w, inst.count ? 1e-6 : 0.015));
     if (hit && hit[1]) return { ok: false, value: x, why: hit[1], known: true };
+    if (inst.count) return { ok: false, value: x };
     if (targets.some(t => near(-x, t, TOL))) {
       return { ok: false, value: x, known: true, why: T('The size is right but the sign is wrong. Go back to which direction you called positive.', "Kattaligi to'g'ri, ishorasi xato. Qaysi yo'nalishni musbat deb olganingizni qayta ko'ring.") };
     }
