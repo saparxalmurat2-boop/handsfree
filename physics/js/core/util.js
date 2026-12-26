@@ -172,7 +172,6 @@
   };
   FB.fromDayKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
   FB.daysBetween = (a, b) => Math.round((FB.fromDayKey(b) - FB.fromDayKey(a)) / 864e5);
-  FB.longDate = k => FB.fromDayKey(k).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
   FB.clock = s => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
   FB.plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + 's'}`;
 

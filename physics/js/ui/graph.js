@@ -26,6 +26,7 @@
     /** Set up the axes. yl: title with its unit; xl: name of the x axis; xu: unit to put after its last tick. */
     axes([x0, x1], [y0, y1], { xl = '', xu = '', yl = '', pad, nx, ny = 4, xt, yt, legend } = {}) {
       const c = this.c, rule = FB.ink('rule'), ink = FB.ink('ink'), ink2 = FB.ink('ink2');
+      yl = FB.tr(yl); xl = FB.tr(xl); legend = legend && legend.map(s => ({ ...s, label: FB.tr(s.label) }));
       // The legend sits beside the title, or on its own row when there isn't room.
       c.font = `650 13px ${SANS}`; const tw = c.measureText(yl).width; c.font = `500 13px ${SANS}`;
       const keys = (legend || []).map(s => ({ s, w: c.measureText(s.label).width + 36 })), lw = keys.reduce((n, k) => n + k.w, 0);
@@ -54,7 +55,7 @@
       return this;
     }
     lab(s, x, y, { align = 'left', color, weight = 500, size = 13, halo } = {}) {
-      const c = this.c; c.font = `${weight} ${size}px ${SANS}`; c.textAlign = align; c.textBaseline = 'middle';
+      s = FB.tr(s); const c = this.c; c.font = `${weight} ${size}px ${SANS}`; c.textAlign = align; c.textBaseline = 'middle';
       if (halo) { c.strokeStyle = FB.ink('paper'); c.lineWidth = 4; c.strokeText(s, x, y); }
       c.fillStyle = color || FB.ink('ink'); c.fillText(s, x, y);
     }

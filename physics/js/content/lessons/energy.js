@@ -1,0 +1,96 @@
+(function (root) {
+  'use strict';
+  const FB = root.FB, r = String.raw, G = FB.G, F = FB.fixed, fig = FB.fig;
+
+  FB.addLesson('energy', t => ({
+    blurb: t('Work moves energy around. Keeping the accounts often beats tracking the forces.', "Ish energiyani bir joydan ikkinchi joyga o'tkazadi. Energiya hisobini yuritish ko'pincha kuchlarni kuzatishdan osonroq."),
+    sections: [
+      { id: 'work', t: t('Kinetic energy and work', 'Kinetik energiya va ish'), k: ['m3.1', 'm3.2'], b: [
+        t(r`**Kinetic energy** is the energy of motion, $K=\tfrac12mv^2$. It's a scalar and never negative, and doubling the speed makes it four times as large.
+
+**Work** is energy moved in or out by a force acting through a distance. Only the part of the force *along* the motion counts.`, r`**Kinetik energiya** — harakat energiyasi, $K=\tfrac12mv^2$. U skalyar, hech qachon manfiy bo'lmaydi, tezlik ikki marta oshsa to'rt marta ortadi.
+
+**Ish** (work) — kuch jismni siljitganda berilgan yoki olingan energiya. Faqat kuchning harakat *bo'ylab* yo'nalgan qismi hisobga olinadi.`),
+        { f: [r`W=F_\parallel d=Fd\cos\theta`, r`\Delta K=\sum W`], n: t('θ is the angle between the force and the displacement. The second line is the work-energy theorem.', "θ — kuch va ko'chish orasidagi burchak. Ikkinchi qator ish-energiya teoremasi (work-energy theorem) deyiladi.") },
+        t(r`So work can be positive (the force helps the motion), negative (it opposes the motion, like friction), or zero (it's perpendicular, like the normal force on a sliding box).`, r`Demak ish musbat (kuch harakatga yordam beradi), manfiy (ishqalanish kabi qarshilik qiladi) yoki nol (sirpanayotgan qutiga ta'sir qiluvchi normal kuch kabi perpendikulyar) bo'lishi mumkin.`),
+        { ex: t('A 3.0 kg box starts from rest. The graph shows the net force on it as it moves along a frictionless floor. How fast is it going at 6 m?', "3.0 kg li quti tinch holatdan boshladi. Grafikda u ishqalanishsiz polda harakatlanayotganda unga ta'sir qilgan natijaviy kuch ko'rsatilgan. 6 m da uning tezligi qancha?"), g: fig.graph({ w: 370, h: 220, x: [0, 6, 1], y: [0, 12, 4], xl: 'position (m)', yl: 'Force (N)', lines: [{ p: [[0, 12], [3, 12], [6, 0]], c: 'f' }], area: [{ p: [[0, 0], [0, 12], [3, 12], [6, 0]], c: 'f' }] }), s: [
+          t(r`The work is the area under force against position: $12(3)+\tfrac12(12)(3)=54$ J.`, r`Ish kuch-koordinata grafigi ostidagi yuzaga teng: $12(3)+\tfrac12(12)(3)=54$ J.`),
+          t(r`All of it becomes kinetic energy: $\tfrac12(3.0)v^2=54$, so $v=6.0$ m/s.`, r`Hammasi kinetik energiyaga aylanadi: $\tfrac12(3.0)v^2=54$, demak $v=6.0$ m/s.`)] },
+        { calc: t(r`When the force varies, $W=\displaystyle\int\vec F\cdot d\vec r$. The dot product keeps only the part along the path. For a spring, $\displaystyle\int_0^x kx'\,dx'=\tfrac12kx^2$.`, r`Kuch o'zgaruvchan bo'lsa, $W=\displaystyle\int\vec F\cdot d\vec r$. Skalyar ko'paytma faqat yo'l bo'ylab qismini qoldiradi. Prujina uchun $\displaystyle\int_0^x kx'\,dx'=\tfrac12kx^2$.`) },
+        { trap: t(r`A force can act hard and do no work. Hold a heavy bag still, or carry it across a level room at constant speed: your upward force does zero work on it, since nothing moves along that force.`, r`Kuch katta bo'lsa ham ish bajarmasligi mumkin. Og'ir sumkani qimirlatmay ushlab turing yoki uni tekis xonada o'zgarmas tezlik bilan olib yuring: yuqoriga yo'nalgan kuchingiz unga nisbatan nol ish bajaradi, chunki shu kuch bo'ylab siljish yo'q.`) },
+      ] },
+      { id: 'potential', t: t('Potential energy', 'Potensial energiya'), k: ['m3.3'], b: [
+        t(r`Some forces give back all the work done against them: gravity, springs, electric forces. These are **conservative**. The work they do depends only on where you start and finish, not on the path, so we can store it on the books as **potential energy**.`, r`Ba'zi kuchlar o'ziga qarshi bajarilgan ishni to'liq qaytaradi: gravitatsiya, prujina, elektr kuchlari. Ular **konservativ** kuchlar (conservative) deyiladi. Ularning ishi yo'lga emas, faqat boshlang'ich va oxirgi nuqtaga bog'liq, shuning uchun uni **potensial energiya** sifatida hisobda saqlash mumkin.`),
+        { f: [r`\Delta U_g=mg\,\Delta y`, r`U_s=\tfrac12k(\Delta x)^2`, r`U_G=-\frac{Gm_1m_2}{r}`], n: t('The first is for near the ground. The last works anywhere, and is zero when the masses are infinitely far apart.', "Birinchisi yer sirti yaqini uchun. Oxirgisi hamma joyda ishlaydi va massalar cheksiz uzoqda bo'lganda nolga teng.") },
+        t(r`Potential energy belongs to a *system* (ball and Earth, block and spring), not to one object. Only changes in it matter, so you may put zero wherever is handy.`, r`Potensial energiya bitta jismga emas, *sistemaga* tegishli (koptok va Yer, blok va prujina). Faqat uning o'zgarishi muhim, shuning uchun nolni qulay joyga qo'yish mumkin.`),
+        { only: ['cm'], f: r`F_x=-\frac{dU}{dx}`, n: t('The force points downhill on a graph of U, and its size is the steepness.', "Kuch U grafigida pastlikka qarab yo'nalgan, moduli esa tiklikka teng.") },
+        { only: ['cm'], lab: 'landscape', p: { kind: 'double' }, layers: ['F'], show: { F: true }, reads: [], missions: ['turn', 'cross'], ahead: 0.01, note: t('Drag the ball sideways and the energy line up or down.', "Sharni yonga, energiya chizig'ini esa yuqoriga yoki pastga suring.") },
+        { only: ['cm'], ex: t(r`A particle has $U(x)=x^4-8x^2$ in joules, with $x$ in meters. Find its equilibrium points and say which are stable.`, r`Zarraning potensial energiyasi $U(x)=x^4-8x^2$ (joulda, $x$ metrda). Muvozanat nuqtalarini toping va qaysilari turg'un ekanini ayting.`), s: [
+          t(r`Equilibrium means zero force: $F=-\dfrac{dU}{dx}=-4x^3+16x=0$, so $x=0$ and $x=\pm2$ m.`, r`Muvozanat — kuch nol: $F=-\dfrac{dU}{dx}=-4x^3+16x=0$, demak $x=0$ va $x=\pm2$ m.`),
+          t(r`$\dfrac{d^2U}{dx^2}=12x^2-16$ is negative at $x=0$, a hilltop: unstable. It is positive at $\pm2$, the bottoms of two valleys: stable.`, r`$\dfrac{d^2U}{dx^2}=12x^2-16$ kattalik $x=0$ da manfiy, bu tepalik: noturg'un. $\pm2$ da esa musbat, bular ikki chuqurlik tubi: turg'un.`)] },
+      ] },
+      { id: 'conserve', t: t('Conservation of energy', 'Energiyaning saqlanishi'), k: ['m3.4'], b: [
+        t(r`Energy is never made or destroyed, only moved or changed in form. If only conservative forces do work, kinetic plus potential energy stays fixed. Friction turns some of it into thermal energy, $F_fd$.`, r`Energiya yo'qdan bor bo'lmaydi va yo'qolmaydi, faqat ko'chadi yoki turini o'zgartiradi. Faqat konservativ kuchlar ish bajarsa, kinetik va potensial energiya yig'indisi o'zgarmaydi. Ishqalanish uning bir qismini issiqlik energiyasiga aylantiradi: $F_fd$.`),
+        { f: [r`K_i+U_i+W_{\text{ext}}=K_f+U_f+E_{\text{th}}`], n: t('A bookkeeping line, not on the sheet. Choose the system, then decide what is inside it and what crosses the border.', "Bu hisob-kitob qatori, varaqda yo'q. Avval sistemani tanlang, keyin nima uning ichida, nima chegaradan o'tayotganini aniqlang.") },
+        { lab: 'track', controls: ['mu'], graphs: [0], missions: ['two', 'mass'], say: t('With friction [[mu]] the ball spends some of its energy as heat on every pass.', "Ishqalanish [[mu]] bo'lsa, shar har o'tishda energiyasining bir qismini issiqlikka sarflaydi."), note: t('Drag the track to reshape it.', "Yo'lning shaklini o'zgartirish uchun uni suring.") },
+        { ex: t('A 2.0 kg block slides from rest down a 3.0 m high ramp, then across a rough floor with a kinetic friction coefficient of 0.25. The ramp itself is frictionless. How far does it slide on the floor?', "2.0 kg li blok balandligi 3.0 m bo'lgan qiya tekislikdan tinch holatdan sirpanib tushdi, keyin ishqalanish koeffitsiyenti 0.25 bo'lgan polda sirpandi. Qiya tekislikning o'zi ishqalanishsiz. U polda qancha masofaga boradi?"), s: [
+          t(r`From the top to the stop, both kinetic energies are zero. All the potential energy ends up as heat: $mgh=\mu_kmg\,d$.`, r`Tepadan to'xtash joyigacha: ikkala holatda kinetik energiya nol. Potensial energiyaning hammasi issiqlikka aylanadi: $mgh=\mu_kmg\,d$.`),
+          t(r`The mass cancels: $d=\dfrac{h}{\mu_k}=\dfrac{3.0}{0.25}=12$ m. There was no need to find the speed at the bottom.`, r`Massa qisqaradi: $d=\dfrac{h}{\mu_k}=\dfrac{3.0}{0.25}=12$ m. Pastdagi tezlikni topishga hojat bo'lmadi.`)] },
+        { trap: t(r`Don't count gravity twice. Either put the Earth in your system and use $U_g$, *or* leave it out and count the work done by gravity. Never both.`, r`Og'irlik kuchini ikki marta hisoblamang. Yerni sistemaga qo'shib $U_g$ dan foydalaning *yoki* uni tashqarida qoldirib, og'irlik kuchining ishini hisoblang. Ikkalasini birga emas.`) },
+      ] },
+      { id: 'power', t: t('Power', 'Quvvat'), k: ['m3.5'], b: [
+        t(r`**Power** is the rate at which energy is transferred. One watt is one joule per second.`, r`**Quvvat** (power) — energiya uzatilish tezligi. Bir vatt sekundiga bir joulga teng.`),
+        { f: [r`P_{avg}=\frac{W}{\Delta t}=\frac{\Delta E}{\Delta t}`, r`P=F_\parallel v`], n: t('Use the first for an average over some time, the second for one instant.', "Birinchisi vaqt oralig'idagi o'rtacha quvvat uchun, ikkinchisi bitta lahza uchun.") },
+        { ex: t('A 1200 kg car climbs a hill at a steady 15 m/s, gaining 1.0 m of height for every 10 m of road. Drag and rolling losses total 400 N. What power must reach the wheels?', "1200 kg li avtomobil o'zgarmas 15 m/s tezlik bilan tepalikka chiqmoqda, yo'lning har 10 m ida 1.0 m balandlashadi. Qarshilik kuchlari jami 400 N. G'ildiraklarga qanday quvvat yetib kelishi kerak?"), s: [
+          t(r`At constant speed the driving force balances everything holding the car back: $F=mg\sin\theta+400=1200(9.8)(0.10)+400=1576$ N.`, r`Tezlik o'zgarmas, demak tortish kuchi barcha qarshiliklarni muvozanatlaydi: $F=mg\sin\theta+400=1200(9.8)(0.10)+400=1576$ N.`),
+          r`$P=Fv=1576(15)=2.4\times10^4\ \mathrm W$`] },
+        { calc: t(r`$P=\dfrac{dW}{dt}=\vec F\cdot\vec v$. With constant power from rest, $K=Pt$, so $v=\sqrt{2Pt/m}$: the acceleration fades as the speed grows, because $F=P/v$.`, r`$P=\dfrac{dW}{dt}=\vec F\cdot\vec v$. O'zgarmas quvvat bilan tinch holatdan boshlansa, $K=Pt$, demak $v=\sqrt{2Pt/m}$: tezlik ortgan sari tezlanish kamayadi, chunki $F=P/v$.`) },
+        { trap: t('Power isn’t energy. Two people who climb the same stairs do the same work against gravity. The one who runs has the larger power.', "Quvvat energiya emas. Bir xil massali ikki kishi bitta zinadan chiqsa, og'irlik kuchiga qarshi bir xil ish bajaradi. Yugurib chiqqanining quvvati kattaroq.") },
+      ] },
+    ],
+  }));
+
+  FB.addLesson('momentum', t => ({
+    blurb: t('Momentum is what a collision can’t change, as long as nothing outside pushes.', "Tashqaridan hech narsa itarmasa, to'qnashuv impulsni o'zgartira olmaydi."),
+    sections: [
+      { id: 'p', t: t('Momentum and impulse', 'Impuls va kuch impulsi'), k: ['m4.1', 'm4.2'], b: [
+        t(r`**Momentum** is mass times velocity, a vector. Changing it takes an **impulse**: a force acting for a time.`, r`**Impuls** (momentum) — massa va tezlik ko'paytmasi, vektor kattalik. Uni o'zgartirish uchun **kuch impulsi** (impulse) kerak: ma'lum vaqt davomida ta'sir qilgan kuch.`),
+        { f: [r`\vec p=m\vec v`, r`\vec J=\vec F_{avg}\,\Delta t=\Delta\vec p`], n: t('On a graph of force against time, the impulse is the area.', "Kuch-vaqt grafigida kuch impulsi yuzaga teng.") },
+        t('Stopping takes the same impulse however you do it. Spread it over a longer time and the force is smaller. That’s an airbag, a crumple zone, and bending your knees when you land.', "To'xtatish uchun, uni qanday qilmang, bir xil kuch impulsi kerak. Uni uzoqroq vaqtga yoysangiz, kuch kamayadi. Xavfsizlik yostig'i ham, ezilish zonasi ham, sakraganda tizzani bukish ham shunga asoslangan."),
+        { lab: 'impulse', layers: ['F'], reads: [], graphs: [0], missions: ['soft', 'bounce'], say: t('A [[m]] cart at [[v0]] is stopped in [[T]]. The average force is [[=F]].', "[[v0]] tezlikdagi [[m]] li aravacha [[T]] da to'xtaydi. O'rtacha kuch [[=F]]."), vals: { F: p => F(p.m * p.v0 * (1 + p.e) / p.T, 0) + ' N' } },
+        { trap: t(r`Bouncing takes *more* impulse than stopping. A ball that arrives at $v$ and leaves at $v$ the other way has changed its momentum by $2mv$, not zero.`, r`Orqaga qaytish uchun to'xtashdan ko'ra *ko'proq* kuch impulsi kerak. $v$ bilan kelib, $v$ bilan teskari qaytgan to'pning impulsi nolga emas, $2mv$ ga o'zgaradi.`) },
+        { calc: t(r`$\vec F_{net}=\dfrac{d\vec p}{dt}$ and $\vec J=\displaystyle\int\vec F\,dt$. This is Newton's second law in its original form. It also covers a changing mass: sand falling at rate $R$ onto a belt moving at $v$ needs a force $F=Rv$ to keep the belt's speed.`, r`$\vec F_{net}=\dfrac{d\vec p}{dt}$ va $\vec J=\displaystyle\int\vec F\,dt$. Bu Nyuton ikkinchi qonunining dastlabki ko'rinishi. U o'zgaruvchan massani ham qamraydi: $v$ tezlikdagi lentaga $R$ kg/s sur'at bilan qum tushsa, tezlikni saqlash uchun $F=Rv$ kuch kerak.`) },
+      ] },
+      { id: 'conserve', t: t('Conservation of momentum', 'Impulsning saqlanishi'), k: ['m4.3'], b: [
+        t(r`Forces between the parts of a system come in equal and opposite pairs and act for the same time, so they can't change the total. If the net **external** force is zero, the total momentum is constant.`, r`Sistema qismlari orasidagi kuchlar teng va qarama-qarshi juftlik bo'lib, bir xil vaqt ta'sir qiladi, shuning uchun umumiy impulsni o'zgartira olmaydi. Natijaviy **tashqi** kuch nol bo'lsa, umumiy impuls o'zgarmas.`),
+        { f: r`m_1\vec v_{1i}+m_2\vec v_{2i}=m_1\vec v_{1f}+m_2\vec v_{2f}`, n: t('Signs matter: pick a positive direction and keep it. In two dimensions, write one equation for x and another for y.', "Ishoralar muhim: musbat yo'nalishni tanlang va o'zgartirmang. Ikki o'lchamda x uchun alohida, y uchun alohida tenglama yozing.") },
+        { ex: t('A 60 kg skater at rest throws a 4.0 kg ball at 9.0 m/s. What happens to the skater?', "Tinch turgan 60 kg li konkichi 4.0 kg to'pni 9.0 m/s tezlik bilan otdi. Konkichi bilan nima bo'ladi?"), s: [
+          t(r`Before the throw the total momentum is zero, so it stays zero: $0=4.0(9.0)+60v$.`, r`Otishdan oldin umumiy impuls nol edi, demak nolligicha qoladi: $0=4.0(9.0)+60v$.`),
+          t(r`$v=-0.60$ m/s. The skater glides backward. Kinetic energy did appear, but it came from the skater's muscles.`, r`$v=-0.60$ m/s. Konkichi orqaga sirpanib ketadi. Kinetik energiya paydo bo'ldi, lekin u konkichining mushaklaridan keldi.`)] },
+        { only: ['p1'], trap: t(r`Momentum is a vector, so it's conserved in each direction separately. In a two-dimensional collision the exam asks you to reason with components, for example "the vertical parts must cancel, since there was none before".`, r`Impuls vektor, shuning uchun har bir yo'nalishda alohida saqlanadi. Ikki o'lchamli to'qnashuvda imtihon proyeksiyalar bilan fikrlashni so'raydi, masalan "vertikal qismlar bir-birini yo'qotishi kerak, chunki oldin ular yo'q edi".`) },
+        { only: ['cm'], ex: t(r`A $2.0\ \mathrm{kg}$ puck moving at $3.0\ \mathrm{m/s}$ along $+x$ hits a $1.0\ \mathrm{kg}$ puck at rest. Afterward the first moves at $2.0\ \mathrm{m/s}$, $30^\circ$ above the $x$ axis. Find the second puck's velocity.`, r`$+x$ bo'ylab $3.0\ \mathrm{m/s}$ tezlik bilan ketayotgan $2.0\ \mathrm{kg}$ li shayba tinch turgan $1.0\ \mathrm{kg}$ li shaybaga urildi. Shundan keyin birinchisi $x$ o'qidan $30^\circ$ yuqoriga $2.0\ \mathrm{m/s}$ bilan harakatlandi. Ikkinchisining tezligini toping.`), s: [
+          t(r`Along $x$: $6.0=2.0(2.0\cos30^\circ)+1.0\,v_x$, so $v_x=2.54$ m/s.`, r`$x$ bo'ylab: $6.0=2.0(2.0\cos30^\circ)+1.0\,v_x$, demak $v_x=2.54$ m/s.`),
+          t(r`Along $y$: $0=2.0(2.0\sin30^\circ)+1.0\,v_y$, so $v_y=-2.0$ m/s.`, r`$y$ bo'ylab: $0=2.0(2.0\sin30^\circ)+1.0\,v_y$, demak $v_y=-2.0$ m/s.`),
+          t(r`$v=\sqrt{2.54^2+2.0^2}=3.2$ m/s, at $\tan^{-1}(2.0/2.54)=38^\circ$ below the axis.`, r`$v=\sqrt{2.54^2+2.0^2}=3.2$ m/s, o'qdan $\tan^{-1}(2.0/2.54)=38^\circ$ pastga.`)] },
+      ] },
+      { id: 'collisions', t: t('Collisions', "To'qnashuvlar"), k: ['m4.4'], b: [
+        t(r`Momentum survives every collision. Kinetic energy usually doesn't.
+
+- **Elastic**: kinetic energy is conserved too.
+- **Inelastic**: some kinetic energy becomes heat, sound, and bent metal.
+- **Perfectly inelastic**: the objects stick and move off together. This loses the most kinetic energy that momentum conservation allows.`, r`Impuls har qanday to'qnashuvda saqlanadi. Kinetik energiya esa odatda saqlanmaydi.
+
+- **Elastik** (elastic): kinetik energiya ham saqlanadi.
+- **Noelastik** (inelastic): kinetik energiyaning bir qismi issiqlik, tovush va deformatsiyaga ketadi.
+- **Mutlaq noelastik** (perfectly inelastic): jismlar yopishib, birga harakatlanadi. Impuls saqlanishi yo'l qo'ygan eng ko'p kinetik energiya shunda yo'qoladi.`),
+        { lab: 'collision', p: { m1: 2, v1: 2, m2: 2, v2: 0, e: 0 }, controls: ['e'], reads: [], graphs: [0, 1], layers: ['cm'], missions: ['swap', 'heavy'], ahead: 6, say: t('A [[m1]] cart at [[v1]] hits a [[m2]] cart at rest. With bounciness [[e]], [[=k]] of the kinetic energy is left.', "[[v1]] tezlikdagi [[m1]] aravacha tinch turgan [[m2]] aravachaga uriladi. Elastiklik [[e]] bo'lsa, kinetik energiyaning [[=k]] qismi qoladi."), vals: { k: p => { const M = p.m1 + p.m2, V = (p.m1 * p.v1 + p.m2 * p.v2) / M, u = p.v1 - p.v2, K = 0.5 * p.m1 * p.v1 ** 2 + 0.5 * p.m2 * p.v2 ** 2; return Math.round(100 * (0.5 * M * V * V + 0.5 * p.m1 * p.m2 / M * (p.e * u) ** 2) / K) + '%'; } } },
+        { f: [r`v_f=\frac{m_1v_1+m_2v_2}{m_1+m_2}`, r`v_{1i}-v_{2i}=-(v_{1f}-v_{2f})`], n: t('Top: objects that stick. Bottom: elastic only, the speed of approach equals the speed of separation. Neither is on the sheet.', "Yuqorida: yopishib qoladigan jismlar. Pastda: faqat elastik to'qnashuv, yaqinlashish tezligi uzoqlashish tezligiga teng. Ikkalasi ham varaqda yo'q.") },
+        { ex: t(r`A bullet of mass $m$ and speed $v$ buries itself in a block of mass $M$ hanging from long strings. How high does the block swing?`, r`Massasi $m$, tezligi $v$ bo'lgan o'q uzun iplarga osilgan $M$ massali yog'och blokka kirib qoldi. Blok qancha balandlikka ko'tariladi?`), s: [
+          t(r`**The hit.** Momentum is conserved, kinetic energy isn't: $mv=(m+M)V$.`, r`**Urilish.** Impuls saqlanadi, kinetik energiya saqlanmaydi: $mv=(m+M)V$.`),
+          t(r`**The swing.** Now energy is conserved, momentum isn't: $\tfrac12(m+M)V^2=(m+M)gh$.`, r`**Ko'tarilish.** Endi energiya saqlanadi, impuls saqlanmaydi: $\tfrac12(m+M)V^2=(m+M)gh$.`),
+          r`$h=\dfrac{V^2}{2g}=\dfrac{1}{2g}\left(\dfrac{mv}{m+M}\right)^2$`] },
+        { trap: t(r`Don't write $\tfrac12mv^2=(m+M)gh$ straight across that problem. In the sticking step nearly all the kinetic energy is lost to heat. Split the story where the rules change.`, r`Bu masalada birdaniga $\tfrac12mv^2=(m+M)gh$ deb yozmang. Yopishish bosqichida kinetik energiyaning deyarli hammasi issiqlikka aylanadi. Qoida o'zgaradigan joyda masalani ikkiga bo'ling.`) },
+      ] },
+    ],
+  }));
+})(typeof globalThis !== 'undefined' ? globalThis : this);

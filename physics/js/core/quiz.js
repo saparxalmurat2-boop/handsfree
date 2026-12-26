@@ -10,20 +10,24 @@
    and not just "incorrect". */
 (function (root) {
   'use strict';
-  const FB = root.FB;
-  FB.bank = [];
-  FB.bankById = {};
+  const FB = root.FB, T = FB.t;
 
-  /** Register a list of questions. Default difficulty is 2 on a 1 to 5 scale. */
-  FB.addQuestions = function (list) {
+  /**
+   * Register questions: FB.addQuestions(t => [...]), with t(english, uzbek) around the words.
+   * The list is built once per language. Default difficulty is 2 on a 1 to 5 scale.
+   */
+  const makers = [];
+  FB.addQuestions = make => { makers.push(make); banks = bankMaker(); };
+  const bankMaker = () => FB.both(t => {
+    const list = makers.flatMap(m => m(t)), byId = {};
     for (const q of list) {
-      if (FB.bankById[q.id]) throw new Error('duplicate question id ' + q.id);
-      q.kind = q.gen ? 'num' : q.vars ? 'expr' : 'mcq';
-      q.d = q.d || 2;
-      FB.bank.push(q);
-      FB.bankById[q.id] = q;
+      if (byId[q.id]) throw new Error('duplicate question id ' + q.id);
+      q.kind = q.gen ? 'num' : q.vars ? 'expr' : 'mcq'; q.d = q.d || 2; byId[q.id] = q;
     }
-  };
+    return { list, byId };
+  });
+  let banks = bankMaker();
+  Object.defineProperties(FB, { bank: { get: () => banks().list }, bankById: { get: () => banks().byId } });
 
   const TOL = 0.02;
   const near = (x, y, tol) => Math.abs(x - y) <= tol * Math.abs(y) || (y === 0 && Math.abs(x) < 1e-9);
@@ -33,10 +37,10 @@
    * Build an instance. mode 'type' asks for a typed answer where the question
    * allows it; 'choice' turns every question into four options, as on the exam.
    */
-  function make(id, seed, mode = 'type') {
+  const make = (id, seed, mode = 'type', lang = FB.lang) => FB.withLang(lang, () => {
     const q = FB.bankById[id];
     if (!q) return null;
-    const inst = { id, seed, q, topics: q.topics, d: q.d, skill: q.skill, kind: q.kind };
+    const inst = { id, seed, q, lang, topics: q.topics, d: q.d, skill: q.skill, kind: q.kind };
     if (q.kind === 'num') {
       Object.assign(inst, q.gen(FB.rng(seed), 9.8));
       const alt = q.gen(FB.rng(seed), 10).ans;
@@ -54,7 +58,7 @@
       inst.choices = q.keep ? q.keep.map(i => all[i]) : FB.rng(seed ^ 0x5bd1).shuffle(all);
     }
     return inst;
-  }
+  });
 
   function toChoices(inst) {
     const r = FB.rng(inst.seed ^ 0x9e37);
@@ -87,31 +91,31 @@
   }
 
   const FACTORS = [
-    [2, 'twice'], [0.5, 'half'], [4, 'four times'], [0.25, 'a quarter of'], [Math.PI, 'π times'], [1 / Math.PI, '1/π of'],
-    [2 * Math.PI, '2π times'], [1 / (2 * Math.PI), '1/2π of'], [Math.SQRT2, '√2 times'], [Math.SQRT1_2, '1/√2 of'],
-    [3, 'three times'], [1 / 3, 'a third of'],
+    [2, 'twice', '2 marta katta'], [0.5, 'half', '2 marta kichik'], [4, 'four times', '4 marta katta'], [0.25, 'a quarter of', '4 marta kichik'], [Math.PI, 'π times', 'π marta katta'], [1 / Math.PI, '1/π of', 'π marta kichik'],
+    [2 * Math.PI, '2π times', '2π marta katta'], [1 / (2 * Math.PI), '1/2π of', '2π marta kichik'], [Math.SQRT2, '√2 times', '√2 marta katta'], [Math.SQRT1_2, '1/√2 of', '√2 marta kichik'],
+    [3, 'three times', '3 marta katta'], [1 / 3, 'a third of', '3 marta kichik'],
   ];
 
   function judgeNumber(inst, text, deg) {
     let x;
     try { x = FB.expr.evaluate(FB.expr.parse(text, []), {}, deg); } catch (e) { return { error: e.message }; }
-    if (!isFinite(x)) return { error: 'That doesn’t come out to a number.' };
+    if (!isFinite(x)) return { error: T('That doesn’t come out to a number.', "Bu ifoda son bermaydi.") };
     const targets = inst.alt === undefined ? [inst.ans] : [inst.ans, inst.alt];
     if (targets.some(t => near(x, t, TOL) || twoFigs(x, t))) return { ok: true, value: x };
     const hit = (inst.wrong || []).find(([w]) => near(x, w, 0.015));
     if (hit && hit[1]) return { ok: false, value: x, why: hit[1], known: true };
     if (targets.some(t => near(-x, t, TOL))) {
-      return { ok: false, value: x, known: true, why: 'The size is right but the sign is wrong. Go back to which direction you called positive.' };
+      return { ok: false, value: x, known: true, why: T('The size is right but the sign is wrong. Go back to which direction you called positive.', "Kattaligi to'g'ri, ishorasi xato. Qaysi yo'nalishni musbat deb olganingizni qayta ko'ring.") };
     }
     for (const t of targets) {
       const e = Math.log10(Math.abs(x / t));
       if (Math.abs(e - Math.round(e)) < 0.008 && Math.round(e) !== 0) {
-        return { ok: false, value: x, known: true, why: `The digits are right but you're off by a factor of $10^{${Math.round(e)}}$. Check the unit prefixes and powers of ten.` };
+        return { ok: false, value: x, known: true, why: T(`The digits are right but you're off by a factor of $10^{${Math.round(e)}}$. Check the unit prefixes and powers of ten.`, `Raqamlar to'g'ri, lekin javob $10^{${Math.round(e)}}$ marta farq qiladi. Birliklarning old qo'shimchalari va o'nning darajalarini tekshiring.`) };
       }
     }
-    for (const [f, name] of FACTORS) {
+    for (const [f, name, uz] of FACTORS) {
       if (targets.some(t => near(x, t * f, 0.012))) {
-        return { ok: false, value: x, known: true, why: `That's ${name} the right value, so the method is probably close. Look for a dropped or extra constant.` };
+        return { ok: false, value: x, known: true, why: T(`That's ${name} the right value, so the method is probably close. Look for a dropped or extra constant.`, `Bu to'g'ri qiymatdan ${uz}, demak usul to'g'riga yaqin. Tushib qolgan yoki ortiqcha o'zgarmas ko'paytuvchini qidiring.`) };
       }
     }
     return { ok: false, value: x };
@@ -127,15 +131,15 @@
     if (hit) return { ok: false, why: hit[1], known: true };
     const q = constantRatio(got, want, inst.vars, inst.ranges);
     if (q !== null) {
-      if (Math.abs(q + 1) < 1e-6) return { ok: false, why: 'Right form, wrong sign.', known: true };
+      if (Math.abs(q + 1) < 1e-6) return { ok: false, why: T('Right form, wrong sign.', "Ko'rinishi to'g'ri, ishorasi xato."), known: true };
       const f = FACTORS.find(([v]) => Math.abs(v - q) < 1e-5 * v);
-      return { ok: false, known: true, why: `Every variable is in the right place. You're off by a constant: yours is ${f ? f[1] : FB.txtNum(q, 3) + ' times'} the right expression.` };
+      return { ok: false, known: true, why: T(`Every variable is in the right place. You're off by a constant: yours is ${f ? f[1] : FB.txtNum(q, 3) + ' times'} the right expression.`, `Barcha o'zgaruvchilar o'z joyida, faqat o'zgarmas ko'paytuvchi xato: sizning ifodangiz to'g'risidan ${f ? f[2] : FB.txtNum(q, 3) + ' marta farq qiladi'}.`) };
     }
     const a = depends(got, inst.vars), b = depends(want, inst.vars);
     const missing = b.filter(v => !a.includes(v)), extra = a.filter(v => !b.includes(v));
     const nm = v => `$${FB.expr.nameTex(v, inst.names)}$`;
-    if (missing.length) return { ok: false, why: `The answer has to depend on ${missing.map(nm).join(' and ')}, and yours doesn't.` };
-    if (extra.length) return { ok: false, why: `${extra.map(nm).join(' and ')} should cancel out. Look for where it divides away.` };
+    if (missing.length) return { ok: false, why: T(`The answer has to depend on ${missing.map(nm).join(' and ')}, and yours doesn't.`, `Javob bunga ham bog'liq bo'lishi kerak: ${missing.map(nm).join(', ')}. Sizning ifodangizda u yo'q.`) };
+    if (extra.length) return { ok: false, why: T(`${extra.map(nm).join(' and ')} should cancel out. Look for where it divides away.`, `Bu qisqarib ketishi kerak: ${extra.map(nm).join(', ')}. Qayerda qisqarishini qidiring.`) };
     return { ok: false };
   }
 

@@ -5,6 +5,7 @@
    random points, so any correct form is accepted (sqrt(2gh), (2*g*h)^0.5, ...). */
 (function (root) {
   'use strict';
+  const T = (en, uz) => root.FB.t(en, uz);
   const FB = root.FB;
 
   const FUNCS = {
@@ -65,7 +66,7 @@
         const hit = useF ? f : v;
         if (!hit) {
           const word = rest.match(/^[A-Za-z]+\d*/)[0];
-          throw new ExprError(`I don't know “${word}” here. Use: ${[...vars].filter(n => n !== 'pi').join(', ')}`);
+          throw new ExprError(T(`I don't know “${word}” here. Use: ${[...vars].filter(n => n !== 'pi').join(', ')}`, `“${word}” bu yerda noma'lum. Bularni ishlating: ${[...vars].filter(n => n !== 'pi').join(', ')}`));
         }
         // Consume the same letters from the raw text, skipping underscores.
         let used = 0, j = 0;
@@ -74,7 +75,7 @@
         out.push(useF ? { t: 'fn', v: ALIAS[f] || f } : { t: 'id', v });
         continue;
       }
-      throw new ExprError(`“${c}” isn't something I can read in an expression.`);
+      throw new ExprError(T(`“${c}” isn't something I can read in an expression.`, `“${c}” belgisini ifodada o'qib bo'lmaydi.`));
     }
     return out;
   }
@@ -84,7 +85,7 @@
     const toks = tokenize(src, allowed);
     let k = 0;
     const peek = () => toks[k];
-    const eat = t => { if (!toks[k] || toks[k].t !== t) throw new ExprError(t === ')' ? 'A closing bracket is missing.' : `Expected “${t}”.`); return toks[k++]; };
+    const eat = t => { if (!toks[k] || toks[k].t !== t) throw new ExprError(t === ')' ? T('A closing bracket is missing.', "Yopuvchi qavs yetishmayapti.") : T(`Expected “${t}”.`, `“${t}” bo'lishi kerak edi.`)); return toks[k++]; };
     const startsAtom = t => t && (t.t === 'num' || t.t === 'id' || t.t === 'fn' || t.t === '(');
     let inBars = 0;
 
@@ -116,14 +117,14 @@
     /** sin 2theta means sin(2 theta): the argument runs until an operator, bracket or function. */
     function bareArg() {
       const t = peek();
-      if (!t || !(t.t === 'num' || t.t === 'id')) throw new ExprError('A function needs something to act on, like sin(theta).');
+      if (!t || !(t.t === 'num' || t.t === 'id')) throw new ExprError(T('A function needs something to act on, like sin(theta).', "Funksiyaga argument kerak, masalan sin(theta)."));
       let a = power();
       while (peek() && (peek().t === 'num' || peek().t === 'id')) a = { op: '*', a, b: power(), imp: true };
       return a;
     }
     function atom() {
       const t = peek();
-      if (!t) throw new ExprError('The expression stops early.');
+      if (!t) throw new ExprError(T('The expression stops early.', "Ifoda tugallanmagan."));
       if (t.t === 'num') { k++; return { num: t.v }; }
       if (t.t === 'id') { k++; return { id: t.v }; }
       if (t.t === '(') { k++; const e = sum(); eat(')'); return e; }
@@ -139,7 +140,7 @@
         if (TRIG.has(t.v) && pow.op === 'neg' && pow.a.num === 1) return { fn: 'a' + t.v, a: arg }; // sin^-1
         return { op: '^', a: call, b: pow };
       }
-      throw new ExprError(`Didn't expect “${t.t}” there.`);
+      throw new ExprError(T(`Didn't expect “${t.t}” there.`, `“${t.t}” bu yerda ortiqcha.`));
     }
     function atomNumber() {
       let neg = false;
@@ -148,9 +149,9 @@
       return neg ? { op: 'neg', a: { num: n.v } } : { num: n.v };
     }
 
-    if (!toks.length) throw new ExprError('Nothing typed yet.');
+    if (!toks.length) throw new ExprError(T('Nothing typed yet.', "Hali hech narsa yozilmagan."));
     const tree = sum();
-    if (k < toks.length) throw new ExprError(toks[k].t === ')' ? 'There is an extra closing bracket.' : 'I lost track near the end of that.');
+    if (k < toks.length) throw new ExprError(toks[k].t === ')' ? T('There is an extra closing bracket.', "Ortiqcha yopuvchi qavs bor.") : T('I lost track near the end of that.', "Ifodaning oxiri tushunarsiz."));
     return tree;
   }
 

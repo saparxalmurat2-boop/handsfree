@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from './load.mjs';
 
-const FB = load(['js/core/util.js', 'js/core/text.js', 'js/core/expr.js']);
+const FB = load(['js/core/util.js', 'js/core/lang.js', 'js/core/text.js', 'js/core/expr.js']);
 const { parse, evaluate, equivalent, toTex, constantRatio } = FB.expr;
 const same = (a, b, vars) => equivalent(parse(a, vars), parse(b, vars), vars);
 

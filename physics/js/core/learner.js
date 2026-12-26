@@ -122,7 +122,7 @@
     const dueNow = due(courseId, at).filter(id => ids.has(id) && !recent.slice(-4).includes(id));
     if (dueNow.length && (recent.length % 3 === 1 || opts.reviewFirst)) {
       const id = dueNow[0], it = S().items[id];
-      return { id, reason: `You ${it.why ? 'missed' : 'weren’t sure of'} this one on ${new Date(it.t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}. Here it is again.` };
+      return { id, reason: FB.t(`You ${it.why ? 'missed' : 'weren’t sure of'} this one on ${FB.shortDate(it.t)}. Here it is again.`, `${FB.shortDate(it.t)} kuni bu savolda ${it.why ? 'xato qilgansiz' : 'ikkilangansiz'}. Yana bir urinib ko'ring.`) };
     }
 
     // 2. A topic, weighted by the exam points still on the table.
@@ -153,10 +153,10 @@
 
     let reason;
     const title = FB.topicPhrase(pick.k);
-    if (!seenTopic) reason = `New topic for you: ${title}.`;
-    else if (!scoped && m < 0.35) reason = `Unit ${pick.u.n} is ${pick.u.w[0]}–${pick.u.w[1]}% of the exam, and ${title} is one of your weaker spots.`;
-    else if (predict(r, q.d, q.kind === 'mcq') < 0.6) reason = `A stretch question. You're doing well on ${title}.`;
-    else reason = `Keeping ${title} fresh.`;
+    if (!seenTopic) reason = FB.t(`New topic for you: ${title}.`, `Siz uchun yangi mavzu: ${title}.`);
+    else if (!scoped && m < 0.35) reason = FB.t(`Unit ${pick.u.n} is ${pick.u.w[0]}–${pick.u.w[1]}% of the exam, and ${title} is one of your weaker spots.`, `${pick.u.n}-bo'lim imtihonning ${pick.u.w[0]}–${pick.u.w[1]}% ini tashkil qiladi, bu mavzu esa sizda hozircha zaifroq: ${title}.`);
+    else if (predict(r, q.d, q.kind === 'mcq') < 0.6) reason = FB.t(`A stretch question. You're doing well on ${title}.`, `Qiyinroq savol. Bu mavzuda ishingiz yaxshi: ${title}.`);
+    else reason = FB.t(`Keeping ${title} fresh.`, `Takrorlash uchun: ${title}.`);
     return { id: q.id, reason };
   }
 

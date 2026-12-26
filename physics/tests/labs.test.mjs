@@ -140,8 +140,30 @@ test('modern physics', () => {
   const n = Array.from({ length: 12 }, () => run('decay', { hl: 1, n0: 1600 }, 3).s.n).reduce((a, b) => a + b) / 12; within(n, 200, 25, 'left after three half-lives');
 });
 
+test('impulse: the area under the force curve is the change in momentum', () => {
+  for (const e of [0, 1]) for (const T of [0.04, 0.3, 0.6]) { const r = run('impulse', { m: 3, v0: 4, T, e }, 2); within(r.s.v, e ? -4 : 0, 0.03, `T ${T}`); let J = 0; for (let i = 1; i < r.hist.length; i++) J += r.hist[i].s.F * (r.hist[i].t - r.hist[i - 1].t); within(-J, 12 * (1 + e), 0.5, 'area'); }
+});
+
+test('reference frames agree with adding velocities', () => {
+  const b = run('relative', { kind: 'boat', u: 4, hd: -30, V: 2 }, 30); within(b.s.X + b.s.x, 0, 0.1); near(b.t, 40 / (4 * Math.cos(30 * RAD)), 0.01);
+  const d = run('relative', { kind: 'drop', V: 4 }, 2); near(d.t, Math.sqrt(2 * 2.2 / g), 0.01); near(d.s.X, 4 * d.t, 0.01);
+});
+
+test('charging: induction leaves the opposite sign, and joined balls share a potential', () => {
+  const r = run('charging', { px: -1.6, py: 0, ground: 1 }, 3); assert.ok(r.s.Q < -3); r.p.ground = 0; r.touch(); r.p.px = -4; r.advance(2); assert.ok(r.s.Q < -3);
+  const s = run('charging', { kind: 'two', R2: 2, wire: 1 }, 6).s; within(s.A, 2, 0.02); within(s.B, 4, 0.02);
+});
+
+test('polarizers, Compton shift, nuclear energies', () => {
+  within(read(run('polar', { th: 90 }), 'Gets through them all'), 0, 1e-6); within(read(run('polar', { th: 90, mid: 45 }), 'Gets through them all'), 12.5, 1e-6);
+  const c = run('compton', { l: 6, th: 90 }); near(read(c, 'Shift'), 2.426, 0.001); near(read(c, 'Given to the electron'), 1239.84 / 6 - 1239.84 / 8.426, 0.001);
+  for (const [rx, Q] of [['fusion', 17.59], ['fission', 173.3], ['alpha', 4.87]]) near(read(run('nuclei', { rx }), 'Energy released'), Q, 0.003, rx);
+});
+
 // One way to finish every hands-on challenge.
 const DO = {
+  'vectors.zero': [{ ax: 3, ay: 1, bx: -3, by: -1 }], 'vectors.right': [{ ax: 3, ay: 0, bx: 0, by: 4 }], 'relative.still': [{ V: 3, u: -3 }, 2], 'relative.across': [{ kind: 'boat', V: 2, u: 4, hd: -30 }, 30], 'impulse.limit': [{ m: 3, v0: 4, T: 0.42 }, 3],
+  'charging.neg': null, 'polar.dim': [{ mid: 'none', th: 45 }, 0.1], 'compton.quarter': [{ th: 90 }, 0.5], 'nuclei.peak': [{ A: 62 }],
   'projectile.hit': [{ v0: 25, ang: 35 }, 9], 'projectile.air': [{ v0: 40, air: 1, ang: 40 }, 9], 'graphs.twenty': [{ pts: [2, 2, 2, 2, 2, 2] }, 11], 'graphs.slow': [{ pts: [-3, 0, 0, 0, 0, 0] }, 1], 'graphs.match': null,
   'incline.hold': [{ ang: 45, F: 14.5 }, 1], 'incline.steady': null, 'pulley.half': [{ m1: 1, m2: 3 }], 'pulley.stuck': [{ how: 'table', m1: 4, m2: 2, mu: 0.5 }], 'terminal.tau': null, 'track.barely': null, 'track.stop': null,
   'landscape.cross': [{ kind: 'double', x0: -2.75, E: null }, 6], 'landscape.eq': null, 'landscape.free': null, 'collision.dead': [{ m1: 2, m2: 2, v1: 2, v2: -2, e: 0 }, 3], 'collision.half': [{ m1: 2, m2: 2, v1: 2, v2: 0, e: 0 }, 3],
@@ -152,6 +174,7 @@ const DO = {
   'string.three': [{ src: 'sine', T: 2, f: 0.75 }, 14], 'sound.third': [{ end: 'closed', L: 1, f: 257 }], 'sound.short': [{ end: 'open', L: 0.5, f: 343 }], 'doppler.boom': [{ M: 1.3 }, 1.5], 'photo.stop': [{ V: 0.8 }], 'atom.red': null, 'blackbody.sun': [{ T: 5800 }],
 };
 const BY_HAND = {
+  'charging.neg': () => { const r = run('charging', { px: -1.6, py: 0, ground: 1 }, 3); r.p.ground = 0; r.touch(); r.advance(0.1); r.p.px = -4; r.touch(); r.advance(0.2); return r; },
   'graphs.match': () => run('graphs', { target: 'b', pts: [3, 3, 0, -3, -3, 0] }),
   'incline.steady': () => { const r = run('incline', { ang: 40 }, 0.3); r.p.ang = 17; r.advance(0.02); return r; },
   'terminal.tau': () => { const r = run('terminal', {}, 1.5); r.view = r.hist.findIndex(h => h.t >= 0.495); return r; },

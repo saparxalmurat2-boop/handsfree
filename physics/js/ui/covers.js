@@ -220,9 +220,9 @@
   }
 
   FB.covers = {
-    p1: { start: ball, caption: 'A ball, photographed 30 times a second. The steps sideways are all equal; the steps up and down are not. Drag it somewhere and let go.' },
-    p2: { start: ripples, caption: 'Two sources in a ripple tank. Along the still, gray lines the waves arrive exactly out of step. Drag either source.' },
-    cm: { start: wrench, caption: 'A wrench sliding on a frictionless table. It tumbles, but its center of mass, marked with a cross, moves in a straight line. Tap to throw it again.' },
-    em: { start: filings, caption: 'Iron filings around a bar magnet. Each one turns to point along the field. Drag the magnet, or pull near one end to turn it.' },
+    p1: { start: ball, get caption() { return FB.t('A ball, photographed 30 times a second. The steps sideways are all equal; the steps up and down are not. Drag it somewhere and let go.', "Soniyasiga 30 marta suratga olingan koptok. Yon tomonga qadamlar teng, yuqoriga va pastga qadamlar esa teng emas. Koptokni surib, qo'yib yuboring."); } },
+    p2: { start: ripples, get caption() { return FB.t('Two sources in a ripple tank. Along the still, gray lines the waves arrive exactly out of step. Drag either source.', "To'lqin vannasidagi ikki manba. Kulrang, tinch chiziqlar bo'ylab to'lqinlar qarama-qarshi fazada yetib keladi. Istalgan manbani suring."); } },
+    cm: { start: wrench, get caption() { return FB.t('A wrench sliding on a frictionless table. It tumbles, but its center of mass, marked with a cross, moves in a straight line. Tap to throw it again.', "Ishqalanishsiz stolda sirpanayotgan gayka kaliti. U aylanadi, lekin xoch bilan belgilangan massa markazi to'g'ri chiziq bo'ylab ketadi. Qayta otish uchun bosing."); } },
+    em: { start: filings, get caption() { return FB.t('Iron filings around a bar magnet. Each one turns to point along the field. Drag the magnet, or pull near one end to turn it.', "Magnit atrofidagi temir qipiqlari. Har biri maydon bo'ylab buriladi. Magnitni suring yoki uchidan tortib buring."); } },
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

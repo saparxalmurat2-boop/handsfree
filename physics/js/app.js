@@ -2,14 +2,14 @@
    so every page can be linked to and Back works. */
 (function (root) {
   'use strict';
-  const FB = root.FB, { h } = FB;
+  const FB = root.FB, { h, t: T } = FB;
   const main = document.getElementById('main'), nav = document.querySelector('.nav'), pick = document.getElementById('course');
   let leave = null;
   const courseSubs = new Set();
 
   // Topic keys have dots, which routes can't: m3.2 <-> m3-2.
   const topicBySlug = {};
-  for (const k in FB.topicTitle) topicBySlug[k.replace('.', '-')] = k;
+  for (const k of FB.topicKeys) topicBySlug[k.replace('.', '-')] = k;
   FB.topicSlug = k => k.replace('.', '-');
 
   const unitArgs = m => ({ course: m[1], unit: +m[2] });
@@ -29,6 +29,7 @@
     [/^frq-[a-z0-9-]+$/, 'frq', 'practice', m => ({ id: m[0] })],
     [/^exam$/, 'exam', 'practice'],
     [/^equations$/, 'equations', 'equations'],
+    [/^words$/, 'words', 'equations'],
   ];
 
   FB.route = function () {
@@ -56,6 +57,20 @@
     if (!quiet) courseSubs.forEach(f => f(id));
   };
 
+  // ---------- language ----------
+  const langB = [...document.querySelectorAll('.lang button')], twoWay = [...document.querySelectorAll('[data-uz]')].map(el => ({ el, en: el.textContent, uz: el.dataset.uz }));
+  function showLang(id) {
+    FB.lang = id; document.documentElement.lang = id;
+    for (const { el, en, uz } of twoWay) el.textContent = T(en, uz);
+    langB.forEach(b => b.setAttribute('aria-pressed', String(b.value === id)));
+  }
+  FB.setLang = function (id) {
+    if (id === FB.lang) return;
+    FB.store.set(s => { s.prefs.lang = id; s.prefs.t = Date.now(); });
+    showLang(id); FB.keepScroll = true; FB.route();
+  };
+  langB.forEach(b => b.addEventListener('click', () => FB.setLang(b.value)));
+
   // ---------- small shared pieces ----------
   let toastTimer;
   FB.toast = function (text) {
@@ -68,7 +83,7 @@
   function closeDrawer() { if (drawer) { drawer.remove(); drawer = null; if (opener && opener.isConnected) opener.focus(); opener = null; } }
   FB.openDrawer = function (title, body) {
     closeDrawer(); opener = document.activeElement;
-    const close = h('button.btn.small', { onclick: closeDrawer }, 'Close');
+    const close = h('button.btn.small', { onclick: closeDrawer }, T('Close', 'Yopish'));
     drawer = h('aside.drawer', { role: 'dialog', 'aria-label': title }, h('header', h('h3', title), close), body);
     document.body.append(drawer); close.focus();
   };
@@ -84,6 +99,7 @@
   function start(saved) {
     FB.store.loadLocal();
     if (saved && saved.session) FB.session = saved.session;
+    showLang(FB.store.s.prefs.lang || (/^uz/i.test(navigator.language || '') ? 'uz' : 'en'));
     FB.setCourse(FB.store.s.course.id, true);
     root.addEventListener('hashchange', FB.route);
     FB.route();

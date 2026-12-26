@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="vendor/katex/katex.min.css">
 </head>
 <body data-c="cm">
-<a class="sr" href="#main">Skip to the page</a>
+<a class="sr" href="#main" data-uz="Sahifa matniga o'tish">Skip to the page</a>
 <header class="top">
   <a class="brand" href="#today" aria-label="Freebody, today’s page">
     <!-- A block at rest on a 30 degree incline: weight straight down, normal force and friction to scale. -->
@@ -22,13 +22,16 @@
       <path d="m16.8 17-1.5-2.7 5.4-3.1-1.8-3.1 8.7.7-3.7 7.8-1.8-3.1z"/>
     </svg>Freebody</a>
   <nav class="nav" aria-label="Main">
-    <a href="#today"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11 12 4l8 7v9h-5.5v-6h-5v6H4z"/></svg>Today</a>
-    <a href="#learn"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 6.5C10 5 7 4.5 3.5 4.8v13.4c3.5-.3 6.5.2 8.5 1.7 2-1.5 5-2 8.5-1.7V4.8C17 4.5 14 5 12 6.5zm0 0v13.4"/></svg>Learn</a>
-    <a href="#labs"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16M12 4 6.5 15"/><circle cx="5.5" cy="17.5" r="2.7"/><path d="M12 19.7v.01M17.5 17.5v.01M14.9 19.1v.01" stroke-width="3"/></svg>Labs</a>
-    <a href="#practice"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="m4 20 1.2-4.7L16.5 4 20 7.5 8.7 18.8zM14 6.5l3.5 3.5"/></svg>Practice</a>
-    <a href="#equations"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 9.5h14M5 14.5h14"/></svg>Equations</a>
+    <a href="#today"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11 12 4l8 7v9h-5.5v-6h-5v6H4z"/></svg><span data-uz="Bugun">Today</span></a>
+    <a href="#learn"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 6.5C10 5 7 4.5 3.5 4.8v13.4c3.5-.3 6.5.2 8.5 1.7 2-1.5 5-2 8.5-1.7V4.8C17 4.5 14 5 12 6.5zm0 0v13.4"/></svg><span data-uz="Darslar">Learn</span></a>
+    <a href="#labs"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16M12 4 6.5 15"/><circle cx="5.5" cy="17.5" r="2.7"/><path d="M12 19.7v.01M17.5 17.5v.01M14.9 19.1v.01" stroke-width="3"/></svg><span data-uz="Tajribalar">Labs</span></a>
+    <a href="#practice"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="m4 20 1.2-4.7L16.5 4 20 7.5 8.7 18.8zM14 6.5l3.5 3.5"/></svg><span data-uz="Mashqlar">Practice</span></a>
+    <a href="#equations"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 9.5h14M5 14.5h14"/></svg><span data-uz="Formulalar">Equations</span></a>
   </nav>
-  <label class="pick"><span class="sr">Course</span>
+  <div class="lang seg" role="group" aria-label="Language / Til">
+    <button type="button" value="en" aria-pressed="true" lang="en" title="English">EN</button><button type="button" value="uz" aria-pressed="false" lang="uz" title="O‘zbekcha">UZ</button>
+  </div>
+  <label class="pick"><span class="sr" data-uz="Kurs">Course</span>
     <select id="course">
       <option value="p1">Physics 1</option>
       <option value="p2">Physics 2</option>
@@ -42,6 +45,7 @@
 </main>
 <script src="vendor/katex/katex.min.js" defer></script>
 <script src="js/core/util.js" defer></script>
+<script src="js/core/lang.js" defer></script>
 <script src="js/core/text.js" defer></script>
 <script src="js/core/expr.js" defer></script>
 <script src="js/core/store.js" defer></script>
@@ -51,8 +55,11 @@
 <script src="js/ui/plate.js" defer></script>
 <script src="js/ui/covers.js" defer></script>
 <script src="js/ui/graph.js" defer></script>
+<script src="js/ui/figures.js" defer></script>
+<script src="js/ui/question.js" defer></script>
 <script src="js/labs/engine.js" defer></script>
 <script src="js/labs/parts.js" defer></script>
+<script src="js/labs/basics.js" defer></script>
 <script src="js/labs/motion.js" defer></script>
 <script src="js/labs/energy.js" defer></script>
 <script src="js/labs/rotation.js" defer></script>
@@ -64,7 +71,19 @@
 <script src="js/labs/light.js" defer></script>
 <script src="js/labs/waves.js" defer></script>
 <script src="js/labs/modern.js" defer></script>
+<script src="js/labs/extras.js" defer></script>
+<script src="js/content/lessons/kinematics.js" defer></script>
+<script src="js/content/bank/kinematics.js" defer></script>
+<script src="js/content/lessons/forces.js" defer></script>
+<script src="js/content/bank/forces.js" defer></script>
+<script src="js/content/lessons/energy.js" defer></script>
+<script src="js/content/bank/energy.js" defer></script>
+<script src="js/content/lessons/rotation.js" defer></script>
+<script src="js/content/bank/rotation.js" defer></script>
+<script src="js/content/lessons/oscillations.js" defer></script>
+<script src="js/content/bank/oscillations.js" defer></script>
 <script src="js/views/today.js" defer></script>
+<script src="js/views/learn.js" defer></script>
 <script src="js/views/labs.js" defer></script>
 <script src="js/app.js" defer></script>
 </body>

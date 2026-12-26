@@ -131,7 +131,7 @@
       }
     }
     text(s, x, y, { size = 13, color = C.ink, align = 'left', base = 'middle', weight = 500, halo = false } = {}) {
-      const c = this.c; c.font = `${weight} ${size}px ${SANS}`; c.textAlign = align; c.textBaseline = base;
+      s = FB.tr(s); const c = this.c; c.font = `${weight} ${size}px ${SANS}`; c.textAlign = align; c.textBaseline = base;
       if (halo) { c.strokeStyle = C.bg; c.lineWidth = 4; c.strokeText(s, x, y); }
       c.fillStyle = color; c.fillText(s, x, y);
     }

@@ -24,7 +24,7 @@
   };
 
   function inline(t) {
-    return FB.esc(t)
+    return FB.esc(t.replace(/'/g, '’').replace(/(^|[\s(\[—–])"/g, '$1“').replace(/"/g, '”'))
       .replace(/`([^`]+)`/g, '<code>$1</code>')
       .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
       .replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\w)/g, '$1<em>$2</em>');
@@ -35,15 +35,18 @@
     const parts = String(src).split(/(\$\$[\s\S]+?\$\$|\$[^$]+?\$)/g);
     // Protect math behind placeholders so bold can wrap around it.
     const math = [];
+    const short = [];
     const text = parts.map((p, i) => {
       if (i % 2) {
+        short.push(p.length < 26);
         const disp = p.startsWith('$$');
         math.push(FB.tex(disp ? p.slice(2, -2) : p.slice(1, -1), disp));
         return `\u0001${math.length - 1}\u0002`;
       }
       return p;
     }).join('');
-    return inline(text).replace(/\u0001(\d+)\u0002/g, (_, n) => math[+n]);
+    // Punctuation stays on the same line as the math before it.
+    return inline(text).replace(/\u0001(\d+)\u0002([.,;:?!)’”]+)?/g, (_, n, end) => end && short[n] ? `<span class="nb">${math[n]}${end}</span>` : math[n] + (end || ''));
   };
 
   /** Blocks: blank line = paragraph, "- " = list, "1. " = numbered list, a lone $$...$$ = display. */
